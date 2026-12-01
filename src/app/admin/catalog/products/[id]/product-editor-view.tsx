@@ -117,6 +117,9 @@ interface EditorState {
   images: AdminProductImage[];
   specGroups: AdminProductSpecGroup[];
   documents: AdminProductDocument[];
+  /** Per-product FAQs — replace-all on save. Empty array = no FAQ panel on
+   *  the storefront (the panel renders only when non-empty). */
+  faqs: Array<{ question: string; answer: string }>;
   variants: VariantRow[];
   /** Persisted variant ids removed in this session (sent as variantDeletes). */
   deletedVariantIds: string[];
@@ -153,6 +156,7 @@ function buildState(detail: AdminProductDetail): EditorState {
     images: detail.images.map((img) => ({ ...img })),
     specGroups: detail.specGroups.map((g) => ({ ...g, entries: g.entries.map((e) => ({ ...e })) })),
     documents: detail.documents.map((d) => ({ ...d })),
+    faqs: detail.faqs.map((f) => ({ ...f })),
     variants: detail.variants.map((v) => ({
       id: v.id,
       label: v.label,
@@ -269,13 +273,15 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
         return null;
       }
     }
-    // New colour/origin rows must be named before they can be persisted.
+    // New colour/origin/flavour rows must be named before they can be persisted.
     const unnamedDraft = state.variants.find((v) => v.id.startsWith("new_") && v.label.trim() === "");
     if (unnamedDraft) {
+      const kindLabel =
+        unnamedDraft.type === "color" ? "colour" : unnamedDraft.type === "origin" ? "origin" : "flavour";
       toast({
         variant: "destructive",
         title: "Name every new variant",
-        description: `A new ${unnamedDraft.type === "color" ? "colour" : "origin"} is still unnamed — give it a label or remove the row.`,
+        description: `A new ${kindLabel} is still unnamed — give it a label or remove the row.`,
       });
       return null;
     }
@@ -354,6 +360,13 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
         href: d.href?.trim() || null,
         note: d.note?.trim() || null,
       })),
+      // FAQs replace-all — empty array is sent (clearing every FAQ) only
+      // when the operator explicitly empties the list; an unchanged list
+      // still round-trips so the storefront FAQ panel mirrors the editor.
+      // Rows with an empty question are dropped (no silent empty FAQs).
+      faqs: state.faqs
+        .map((f) => ({ question: f.question.trim(), answer: f.answer.trim() }))
+        .filter((f) => f.question !== ""),
       variantUpdates: state.variants
         .filter((v) => !v.id.startsWith("new_"))
         .map((v) => {
@@ -366,12 +379,18 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
             priceDeltaCents:
               v.priceInput.trim() === "" ? 0 : (toCents(v.priceInput) ?? 0) - (priceCents ?? 0),
           };
-          // Swatch/label/photo writes are colour/origin-only — flavour and
-          // option rows keep their stored values (their ids live in carts).
+          // Swatch writes are colour-only — flavours/origins/capacity/nicotine
+          // keep their stored values. Label writes apply to colour, origin AND
+          // flavour (all three are editable in the variants tab); capacity and
+          // nicotine stay UPDATE-only on price/availability (their ids live
+          // in carts and their labels are part of the stored record).
           if (v.type === "color" && v.swatch !== (original?.swatch ?? null)) {
             update.swatch = v.swatch;
           }
-          if ((v.type === "color" || v.type === "origin") && v.label !== (original?.label ?? v.label)) {
+          if (
+            (v.type === "color" || v.type === "origin" || v.type === "flavor") &&
+            v.label !== (original?.label ?? v.label)
+          ) {
             update.label = v.label.trim() || v.label;
           }
           if (v.imageMediaId !== (original?.imageMediaId ?? null)) {
@@ -382,7 +401,7 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
       variantCreates: state.variants
         .filter((v) => v.id.startsWith("new_"))
         .map((v) => ({
-          type: v.type as "color" | "origin",
+          type: v.type as "color" | "origin" | "flavor",
           label: v.label.trim(),
           swatch: v.type === "color" ? v.swatch : null,
           available: v.available,
@@ -511,6 +530,17 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
     patch({ documents: state.documents.map((d, i) => (i === index ? { ...d, ...p } : d)) });
   const removeDoc = (index: number) => patch({ documents: state.documents.filter((_, i) => i !== index) });
 
+  /* ------------------------------- FAQs ----------------------------- */
+  // Per-product FAQs — replace-all on save. The storefront FAQ accordion
+  // panel renders only when at least one FAQ is present (invisible when
+  // empty), so adding/removing rows here directly toggles storefront
+  // visibility on the next product-page render.
+  const addFaq = () =>
+    patch({ faqs: [...state.faqs, { question: "", answer: "" }] });
+  const patchFaq = (index: number, p: Partial<{ question: string; answer: string }>) =>
+    patch({ faqs: state.faqs.map((f, i) => (i === index ? { ...f, ...p } : f)) });
+  const removeFaq = (index: number) => patch({ faqs: state.faqs.filter((_, i) => i !== index) });
+
   const patchVariant = (id: string, p: Partial<VariantRow>) =>
     patch({ variants: state.variants.map((v) => (v.id === id ? { ...v, ...p } : v)) });
 
@@ -528,10 +558,10 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
     return `= base ${formatAED(baseCents / 100)} ${delta > 0 ? "+" : "−"} ${formatAED(Math.abs(delta) / 100)}`;
   };
 
-  /* --------------------- colour/origin variant editing --------------------- */
+  /* --------------- colour/origin/flavour variant editing --------------- */
 
   const draftCounter = useRef(0);
-  const addVariantRow = (type: "color" | "origin") => {
+  const addVariantRow = (type: "color" | "origin" | "flavor") => {
     draftCounter.current += 1;
     patch({
       variants: [
@@ -540,6 +570,8 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
           id: `new_${Date.now().toString(36)}_${draftCounter.current}`,
           label: "",
           type,
+          // Colour rows carry a swatch hex by default; flavours and origins
+          // do not (the storefront pill group renders them as text-only).
           swatch: type === "color" ? "#7c3aed" : null,
           available: true,
           priceInput: "",
@@ -573,16 +605,21 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
     });
 
   const lockedVariants = state.variants.filter(
-    (v) => v.type === "flavor" || v.type === "capacity" || v.type === "nicotine"
+    (v) => v.type === "capacity" || v.type === "nicotine"
   );
+  const flavorVariants = state.variants.filter((v) => v.type === "flavor");
   const colorVariants = state.variants.filter((v) => v.type === "color");
   const originVariants = state.variants.filter((v) => v.type === "origin");
 
-  /** Shared card for editable colour/origin rows: swatch, name, delta,
-   *  availability, photo and removal. Draft rows (new_) highlight until saved. */
+  /** Shared card for editable colour/origin/flavour rows: swatch (colour
+   *  only), name, delta, availability, photo and removal. Draft rows (new_)
+   *  highlight until saved. Flavours render with the same affordances as
+   *  colours — name, price, availability, optional photo — minus the swatch
+   *  picker (the storefront pill group shows flavours as text-only pills). */
   const renderEditableVariant = (variant: VariantRow) => {
     const isDraft = variant.id.startsWith("new_");
-    const kind = variant.type === "color" ? "colour" : "origin";
+    const kind =
+      variant.type === "color" ? "colour" : variant.type === "origin" ? "origin" : "flavour";
     const thumbAttemptsFor = thumbAttempts.get(`${variant.id}-img`) ?? 0;
     const thumbBroken = thumbAttemptsFor > 2;
     const variantThumbSrc = variant.imageUrl
@@ -590,6 +627,19 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
         ? variant.imageUrl
         : `${variant.imageUrl}${variant.imageUrl.includes("?") ? "&" : "?"}retry=${thumbAttemptsFor}`
       : undefined;
+    const nameLabel = isDraft
+      ? `New ${kind} name`
+      : kind === "colour"
+        ? "Colour name"
+        : kind === "origin"
+          ? "Origin name"
+          : "Flavour name";
+    const namePlaceholder =
+      variant.type === "color"
+        ? "e.g. Midnight Blue"
+        : variant.type === "origin"
+          ? "e.g. Indonesia"
+          : "e.g. Purple Wave";
     return (
       <div
         key={variant.id}
@@ -615,13 +665,13 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
               />
             </div>
           )}
-          <FormField label={isDraft ? `New ${kind} name` : kind === "colour" ? "Colour name" : "Origin name"} htmlFor={`${variant.id}-label`}>
+          <FormField label={nameLabel} htmlFor={`${variant.id}-label`}>
             <TextInput
               id={`${variant.id}-label`}
               value={variant.label}
               onChange={(e) => patchVariant(variant.id, { label: e.target.value })}
               maxLength={120}
-              placeholder={variant.type === "color" ? "e.g. Midnight Blue" : "e.g. Indonesia"}
+              placeholder={namePlaceholder}
               list={variant.type === "origin" ? "vap-origin-countries" : undefined}
             />
           </FormField>
@@ -754,6 +804,7 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
             <TabsTrigger value="details">Details</TabsTrigger>
             <TabsTrigger value="variants">Variants ({state.variants.length})</TabsTrigger>
             <TabsTrigger value="specs">Specifications ({state.specGroups.length})</TabsTrigger>
+            <TabsTrigger value="faqs">FAQs ({state.faqs.length})</TabsTrigger>
             <TabsTrigger value="images">Images ({state.images.length})</TabsTrigger>
             <TabsTrigger value="documents">Documents ({state.documents.length})</TabsTrigger>
             <TabsTrigger value="compliance">Warnings &amp; conformity</TabsTrigger>
@@ -872,16 +923,18 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
 
           {/* Variants */}
           <TabsContent value="variants" className="mt-4 space-y-4">
-            {/* Locked groups — flavour/capacity/nicotine rows are referenced by
-                carts and orders, so they stay UPDATE-only. */}
+            {/* Locked groups — capacity/nicotine rows are referenced by carts
+                and orders, so they stay UPDATE-only. Flavours were previously
+                locked too but are now fully editable (add/edit/delete) in the
+                Flavours section below — same affordances as colours. */}
             <FormSection
-              title="Flavours & options (updates only)"
+              title="Capacity & nicotine (updates only)"
               description="Carts and orders reference these variant ids, so rows cannot be added or removed here — toggle availability and set the final price, then save."
             >
               <div className="space-y-2.5">
                 {lockedVariants.length === 0 && (
                   <p className="rounded-xl border border-dashed border-line-strong px-4 py-6 text-center text-[0.84rem] text-muted-foreground">
-                    This product has no flavour, option or nicotine variants.
+                    This product has no capacity or nicotine variants.
                   </p>
                 )}
                 {lockedVariants.map((variant) => (
@@ -933,6 +986,33 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
                     </p>
                   </div>
                 ))}
+              </div>
+            </FormSection>
+
+            {/* Flavours — full add/edit/delete with name, price and optional
+                photo. Same shape as colours minus the swatch picker (the
+                storefront pill group shows flavours as text-only pills). */}
+            <FormSection
+              title="Flavours"
+              description="Add a flavour variant for every taste this product ships in. Each flavour can carry its own price and photo — the storefront pill group shows flavours as text-only pills and never swaps the gallery image on a flavour pick."
+              actions={
+                <button
+                  type="button"
+                  onClick={() => addVariantRow("flavor")}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-[0.8rem] font-medium text-muted-foreground transition-colors hover:border-violet-glow/50 hover:text-foreground"
+                >
+                  <Plus className="size-3.5" aria-hidden="true" />
+                  Add flavour
+                </button>
+              }
+            >
+              <div className="space-y-2.5">
+                {flavorVariants.length === 0 && (
+                  <p className="rounded-xl border border-dashed border-line-strong px-4 py-6 text-center text-[0.84rem] text-muted-foreground">
+                    No flavours yet — add one for every taste this product comes in.
+                  </p>
+                )}
+                {flavorVariants.map(renderEditableVariant)}
               </div>
             </FormSection>
 
@@ -1085,6 +1165,74 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
               <Plus className="size-4" aria-hidden="true" />
               Add specification group
             </button>
+          </TabsContent>
+
+          {/* FAQs — per-product question/answer pairs. The storefront FAQ
+              accordion renders ONLY when this list is non-empty, so adding a
+              row here directly toggles storefront visibility on save. An empty
+              list keeps the panel invisible (no empty FAQ section). */}
+          <TabsContent value="faqs" className="mt-4 space-y-4">
+            <FormSection
+              title="Frequently asked questions"
+              description="Add a question and answer pair for every common shopper query about this product. The FAQ section is invisible on the storefront until at least one question is added — and visible the moment one is."
+              actions={
+                <button
+                  type="button"
+                  onClick={addFaq}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-[0.8rem] font-medium text-muted-foreground transition-colors hover:border-violet-glow/50 hover:text-foreground"
+                >
+                  <Plus className="size-3.5" aria-hidden="true" />
+                  Add FAQ
+                </button>
+              }
+            >
+              <div className="space-y-2.5">
+                {state.faqs.length === 0 && (
+                  <p className="rounded-xl border border-dashed border-line-strong px-4 py-6 text-center text-[0.84rem] text-muted-foreground">
+                    No FAQs yet — the storefront FAQ section stays hidden until you add one.
+                  </p>
+                )}
+                {state.faqs.map((faq, fi) => (
+                  <div
+                    key={fi}
+                    className="space-y-3 rounded-xl border border-line bg-foreground/[0.02] p-3"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="text-[0.72rem] font-medium uppercase tracking-[0.1em] text-muted-foreground">
+                        FAQ {fi + 1}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => removeFaq(fi)}
+                        aria-label={`Remove FAQ ${fi + 1}`}
+                        className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-error/10 hover:text-error"
+                      >
+                        <Trash2 className="size-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                    <FormField label="Question" htmlFor={`faq-${fi}-question`}>
+                      <TextInput
+                        id={`faq-${fi}-question`}
+                        value={faq.question}
+                        onChange={(e) => patchFaq(fi, { question: e.target.value })}
+                        maxLength={300}
+                        placeholder="e.g. What does the Purple Wave flavour taste like?"
+                      />
+                    </FormField>
+                    <FormField label="Answer" htmlFor={`faq-${fi}-answer`}>
+                      <TextArea
+                        id={`faq-${fi}-answer`}
+                        rows={3}
+                        value={faq.answer}
+                        onChange={(e) => patchFaq(fi, { answer: e.target.value })}
+                        maxLength={2000}
+                        placeholder="A clear, shopper-friendly answer — one paragraph is enough."
+                      />
+                    </FormField>
+                  </div>
+                ))}
+              </div>
+            </FormSection>
           </TabsContent>
 
           {/* Images */}

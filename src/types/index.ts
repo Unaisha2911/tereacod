@@ -251,6 +251,9 @@ export interface AdminProductDetail extends AdminProductSummary {
   variants: AdminProductVariant[];
   specGroups: AdminProductSpecGroup[];
   documents: AdminProductDocument[];
+  /** Per-product FAQs (product_faqs). The storefront FAQ panel renders
+   *  only when this list is non-empty — empty = invisible. */
+  faqs: Array<{ question: string; answer: string }>;
 }
 
 export interface AdminProductListResult {
@@ -262,11 +265,11 @@ export interface AdminProductListResult {
 
 /**
  * Full editor patch — replace-all semantics for child collections
- * (images / specGroups / documents), UPDATE-only for flavour/capacity/
+ * (images / specGroups / documents / faqs), UPDATE-only for capacity/
  * nicotine variants (carts reference their ids), full add/edit/delete for
- * colour and origin variants (safe — cart lines referencing a removed
- * option degrade to a blocked line, never a crash), column writes for the
- * rest.
+ * colour, origin and flavour variants (safe — cart lines referencing a
+ * removed option degrade to a blocked line, never a crash), column writes
+ * for the rest.
  */
 export interface AdminProductPatch {
   name?: string;
@@ -291,6 +294,10 @@ export interface AdminProductPatch {
   images?: AdminProductImage[];
   specGroups?: AdminProductSpecGroup[];
   documents?: AdminProductDocument[];
+  /** Per-product FAQ entries — replace-all. Empty array clears all FAQs;
+   *  omitted = no change. The storefront FAQ panel renders only when this
+   *  list is non-empty (invisible otherwise). */
+  faqs?: Array<{ question: string; answer: string }>;
   variantUpdates?: Array<{
     id: string;
     label?: string;
@@ -299,9 +306,13 @@ export interface AdminProductPatch {
     swatch?: string | null;
     imageMediaId?: string | null;
   }>;
-  /** New colour/origin variants to append (colour may carry a swatch hex). */
+  /** New flavour/capacity/nicotine/colour/origin variants to append.
+   *  Flavour and colour may carry a swatch hex; origin/flavour/capacity/
+   *  nicotine ignore it. Cart-safe removal: deleted flavour/capacity/nicotine
+   *  options degrade to a blocked line (the cart line still resolves but is
+   *  excluded from totals), exactly like colour/origin deletions. */
   variantCreates?: Array<{
-    type: "color" | "origin";
+    type: "color" | "origin" | "flavor";
     label: string;
     swatch?: string | null;
     available?: boolean;

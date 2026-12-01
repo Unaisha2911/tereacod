@@ -1178,7 +1178,7 @@ export async function adminGetProduct(idOrSlug: string): Promise<AdminProductDet
     ratingRow = null;
   }
 
-  const [imageRows, variantRows, groupRows, documentRows] = await Promise.all([
+  const [imageRows, variantRows, groupRows, documentRows, faqRows] = await Promise.all([
     db.all<{ id: string; media_asset_id: string; url: string; alt: string | null }>(
       `SELECT pi.id, pi.media_asset_id, m.url, pi.alt
        FROM product_images pi
@@ -1206,6 +1206,16 @@ export async function adminGetProduct(idOrSlug: string): Promise<AdminProductDet
       `SELECT id, title, type, href, note FROM product_documents WHERE product_id = ? ORDER BY rowid`,
       [row.id]
     ),
+    // Per-product FAQs — surfaced in the editor and mirrored to the
+    // storefront FAQ accordion. The .catch keeps a pre-migration deployment
+    // (missing product_faqs table) rendering an empty FAQ editor instead of
+    // a 500 on the admin detail endpoint.
+    db
+      .all<{ question: string; answer: string }>(
+        `SELECT question, answer FROM product_faqs WHERE product_id = ? ORDER BY position`,
+        [row.id]
+      )
+      .catch((): Array<{ question: string; answer: string }> => []),
   ]);
 
   const images: AdminProductImage[] = imageRows.map((img) => ({
@@ -1262,6 +1272,7 @@ export async function adminGetProduct(idOrSlug: string): Promise<AdminProductDet
       href: d.href,
       note: d.note,
     })),
+    faqs: faqRows.map((f) => ({ question: f.question, answer: f.answer })),
   };
 }
 
@@ -1437,11 +1448,11 @@ export async function adminUpdateProduct(id: string, patch: AdminProductPatch): 
   }
   const createInputs = patch.variantCreates ?? [];
   for (const create of createInputs) {
-    if (create.type !== "color" && create.type !== "origin") {
-      return failure("validation", "New variants can only be colours or origins.");
+    if (create.type !== "color" && create.type !== "origin" && create.type !== "flavor") {
+      return failure("validation", "New variants can only be colours, origins or flavours.");
     }
     if (!create.label.trim()) {
-      return failure("validation", "Every new colour/origin needs a name.");
+      return failure("validation", "Every new colour/origin/flavour needs a name.");
     }
   }
   // Attached variant photos must resolve to live media-library assets.
@@ -1549,6 +1560,20 @@ export async function adminUpdateProduct(id: string, patch: AdminProductPatch): 
       statements.push({
         sql: `INSERT INTO product_documents (id, product_id, title, type, href, note) VALUES (?, ?, ?, ?, ?, ?)`,
         params: [newId("doc"), row.id, doc.title, doc.type, doc.href ?? null, doc.note ?? null],
+      });
+    });
+  }
+
+  // FAQs replace-all — empty array clears all FAQs (the storefront panel
+  // is invisible when none exist). Mirrors product_faqs.id/question/answer/
+  // position; the table has no FK to media or variants, so a plain DELETE +
+  // INSERT batch is safe and idempotent.
+  if (patch.faqs) {
+    statements.push({ sql: `DELETE FROM product_faqs WHERE product_id = ?`, params: [row.id] });
+    patch.faqs.forEach((faq, index) => {
+      statements.push({
+        sql: `INSERT INTO product_faqs (id, product_id, question, answer, position) VALUES (?, ?, ?, ?, ?)`,
+        params: [newId("pfq"), row.id, faq.question, faq.answer, index],
       });
     });
   }

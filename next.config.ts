@@ -1,5 +1,31 @@
 import type { NextConfig } from "next";
 
+/**
+ * Dev mode loosens the CSP so React's dev-time eval() (stack-frame
+ * reconstruction, Fast Refresh diagnostics) works. Production keeps the
+ * strict enforcement-only policy.
+ */
+const isDev = process.env.NODE_ENV !== "production";
+
+const SCRIPT_SRC = isDev
+  ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com https://www.googletagmanager.com; "
+  : "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://www.googletagmanager.com; ";
+
+const CSP_VALUE =
+  "default-src 'self'; " +
+  SCRIPT_SRC +
+  "style-src 'self' 'unsafe-inline'; " +
+  "img-src 'self' data: blob: https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; " +
+  "font-src 'self' data:; " +
+  "connect-src 'self' https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; " +
+  "frame-src 'self' https://www.googletagmanager.com; " +
+  "worker-src 'self' blob:; " +
+  "base-uri 'self'; " +
+  "form-action 'self'; " +
+  "frame-ancestors 'self'; " +
+  "object-src 'none'; " +
+  "upgrade-insecure-requests";
+
 const nextConfig: NextConfig = {
   output: "standalone",
   compress: true,
@@ -27,6 +53,13 @@ const nextConfig: NextConfig = {
     // islands) — smaller client bundles, faster first paint.
     optimizePackageImports: ["lucide-react", "framer-motion", "@radix-ui/react-slot"],
   },
+  /**
+   * Sandbox preview panel origin allowlist — the preview is served from a
+   * *.space-z.ai subdomain which Next.js dev mode blocks cross-origin by
+   * default (fonts, original-stack-frames). Allowlisting it lets the
+   * preview render fully without console errors. Production ignores this.
+   */
+  allowedDevOrigins: ["*.space-z.ai", "*.z.ai", "localhost", "127.0.0.1"],
   async rewrites() {
     return [
       {
@@ -83,20 +116,7 @@ const nextConfig: NextConfig = {
           { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
           {
             key: "Content-Security-Policy",
-            value:
-              "default-src 'self'; " +
-              "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://www.googletagmanager.com; " +
-              "style-src 'self' 'unsafe-inline'; " +
-              "img-src 'self' data: blob: https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; " +
-              "font-src 'self' data:; " +
-              "connect-src 'self' https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; " +
-              "frame-src 'self' https://www.googletagmanager.com; " +
-              "worker-src 'self' blob:; " +
-              "base-uri 'self'; " +
-              "form-action 'self'; " +
-              "frame-ancestors 'self'; " +
-              "object-src 'none'; " +
-              "upgrade-insecure-requests",
+            value: CSP_VALUE,
           },
         ],
       },

@@ -256,10 +256,12 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
 
         </ProductDetailShell>
 
-        {/* Product details */}
+        {/* Listing details — section heading kept distinct from any spec
+            group title authored below (a group titled "Product details"
+            used to collide with this H2 and produce a duplicate heading). */}
         <section id="product-details" aria-labelledby="product-details-heading" className="scroll-mt-28 pt-16">
           <h2 id="product-details-heading" className="text-h2 font-bold">
-            Product details
+            Listing details
           </h2>
           <p className="max-w-2xl pt-3 text-muted-foreground">
             The full listing for {item.name} — description, technical specifications and buying information.

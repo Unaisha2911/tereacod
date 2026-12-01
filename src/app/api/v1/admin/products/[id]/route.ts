@@ -107,7 +107,7 @@ const patchSchema = z.object({
   variantCreates: z
     .array(
       z.object({
-        type: z.enum(["color", "origin"]),
+        type: z.enum(["color", "origin", "flavor"]),
         label: z.string().trim().min(1).max(120),
         swatch: z
           .string()
@@ -123,6 +123,16 @@ const patchSchema = z.object({
     .max(40)
     .optional(),
   variantDeletes: z.array(z.string().min(1)).max(40).optional(),
+  /** Per-product FAQs — replace-all. Empty array clears all FAQs. */
+  faqs: z
+    .array(
+      z.object({
+        question: z.string().trim().min(1).max(300),
+        answer: z.string().trim().min(1).max(2000),
+      })
+    )
+    .max(40)
+    .optional(),
   restockQty: z.number().int().min(0).max(999_999).optional(),
   setOutOfStock: z.boolean().optional(),
   clearOutOfStock: z.boolean().optional(),
@@ -176,6 +186,7 @@ export const PATCH = withApi(
       images: body.images,
       specGroups: body.specGroups,
       documents: body.documents,
+      faqs: body.faqs,
       variantUpdates: body.variantUpdates,
       variantCreates: body.variantCreates,
       variantDeletes: body.variantDeletes,
