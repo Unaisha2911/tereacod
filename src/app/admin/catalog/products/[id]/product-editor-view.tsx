@@ -350,7 +350,12 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
       images: state.images.map((img) => ({ id: img.id, mediaAssetId: img.mediaAssetId, url: img.url, alt: img.alt })),
       specGroups: state.specGroups.map((g) => ({
         id: g.id,
-        title: g.title.trim() || "Specifications",
+        // Never default an empty group title to "Specifications" — that would
+        // collide with the storefront "Specifications" accordion panel heading
+        // (h3) and render the same word twice on the product page (once as the
+        // panel title, once as this group's h4 label). "Details" is neutral and
+        // never clashes.
+        title: g.title.trim() || "Details",
         entries: g.entries.map((e) => ({ id: e.id, label: e.label.trim() || "Specification", value: e.value.trim() })),
       })),
       documents: state.documents.map((d) => ({

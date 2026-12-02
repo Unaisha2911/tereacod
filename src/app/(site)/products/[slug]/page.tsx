@@ -256,16 +256,16 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
 
         </ProductDetailShell>
 
-        {/* Listing details — section heading kept distinct from any spec
-            group title authored below (a group titled "Product details"
-            used to collide with this H2 and produce a duplicate heading). */}
+        {/* Product details — the listing's full write-up. The intro copy
+            intentionally avoids repeating the "Specifications" panel title
+            (which appears as its own h3 below) so the word shows up once on
+            the page, not twice. */}
         <section id="product-details" aria-labelledby="product-details-heading" className="scroll-mt-28 pt-16">
           <h2 id="product-details-heading" className="text-h2 font-bold">
-            Listing details
+            Product details
           </h2>
           <p className="max-w-2xl pt-3 text-muted-foreground">
-            The full listing for {item.name} — description, technical specifications and buying information.
-            Description and specifications are expanded by default; toggle any panel as you like.
+            The full listing for {item.name} — description, buying information and everything we record for this item. Panels open by default; toggle any of them as you like.
           </p>
           <div className="pt-6">
             {/* Description and specifications (when authored) start expanded,
