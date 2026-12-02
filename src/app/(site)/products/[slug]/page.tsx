@@ -171,7 +171,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
           {
             id: "specifications",
             title: "Specifications",
-            content: <SpecificationList groups={item.specs} />,
+            content: <SpecificationList groups={item.specs} panelTitle="Specifications" />,
           } satisfies AccordionPanel,
         ]
       : []),

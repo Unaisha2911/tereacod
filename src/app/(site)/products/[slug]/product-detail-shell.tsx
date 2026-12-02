@@ -83,12 +83,18 @@ export function ProductDetailShell({
 
   const handleSelectionChange = (next: VariantSelection, changedType?: string) => {
     setSelection(next);
-    if (changedType === "color" || changedType === "origin") {
+    // Colour, origin AND flavour all drive imagery when the variant carries
+    // its own photo. Flavour is the common case for capsule/click-flip sticks
+    // (e.g. TEREA Twilight Pearl) where each flavour ships its own pack art.
+    // If the selected variant has no imageUrl, highlightImage clears to null
+    // and the gallery falls back to the product's main image set — so a
+    // flavour without bespoke art never shows a stale colour/origin photo.
+    if (changedType === "color" || changedType === "origin" || changedType === "flavor") {
       const variant = item.variants.find((v) => v.id === next[changedType]);
       setHighlightImage(variant?.imageUrl ?? null);
     }
-    // Other groups (flavour/capacity/nicotine) never drive imagery, and
-    // re-clicking a selected colour/origin re-applies its photo.
+    // Capacity/nicotine never drive imagery, and re-clicking a selected
+    // colour/origin/flavour re-applies its photo.
   };
 
   return (
