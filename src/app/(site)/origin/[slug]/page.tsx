@@ -273,7 +273,7 @@ export default async function OriginPage({ params, searchParams }: OriginPagePro
                 <Link
                   key={chip.key}
                   href={chip.href}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-violet-glow/50 bg-violet-glow/15 px-3.5 text-[0.8rem] font-medium text-foreground transition-colors hover:border-violet-glow/80"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-violet-glow/50 bg-violet-glow/15 px-4 text-[0.8rem] font-medium text-foreground transition-colors hover:border-violet-glow/80"
                   aria-label={`${chip.label} — clear this filter`}
                 >
                   {chip.label}
@@ -367,6 +367,6 @@ export default async function OriginPage({ params, searchParams }: OriginPagePro
 }
 
 const facetChipClass =
-  "inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-3.5 text-[0.8rem] text-muted-foreground transition-colors hover:border-violet-glow/50 hover:text-foreground";
+  "inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-4 text-[0.8rem] font-medium text-muted-foreground transition-colors hover:border-line-strong hover:text-foreground";
 const facetChipCountClass =
   "rounded-full bg-foreground/[0.06] px-1.5 py-0.5 text-[0.68rem] font-semibold leading-none";

@@ -132,6 +132,9 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
           query={{ collection: category.slug }}
           showOriginFilter
           originFilterContext={{ collection: category.slug }}
+          showSearch
+          searchPlaceholder={`Search ${category.name.toLowerCase()}…`}
+          showAvailability
           emptyTitle="Nothing in this collection yet"
           emptyBody="New records are added as their documentation completes. Explore the full range in the meantime."
         />

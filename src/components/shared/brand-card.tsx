@@ -1,5 +1,6 @@
 import { Link } from "@/components/shared/shop-link";
 import { ArrowRight } from "lucide-react";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import type { Brand } from "@/types";
 import { cn } from "@/lib/utils";
 
@@ -62,15 +63,16 @@ export function BrandCard({
       />
 
       <div className="relative flex items-start gap-2.5">
-        {/* Brand logo — resolved from media_assets; wordmark fallback below. */}
+        {/* Brand logo plate — resolved from media_assets; BrandLogo falls
+            back to a compact wordmark inside the plate if the media URL is
+            missing or fails to load, so the card never shows a broken icon. */}
         {brand.logo ? (
           <span className="flex h-11 w-24 shrink-0 items-center justify-center rounded-xl border border-line bg-white/80 px-2.5 shadow-[0_2px_10px_-6px_rgba(30,107,163,0.25)]">
-            <img
-              src={brand.logo}
-              alt={`${brand.name} logo`}
-              loading="lazy"
-              decoding="async"
-              className="max-h-7 w-auto max-w-full object-contain"
+            <BrandLogo
+              name={brand.name}
+              logo={brand.logo}
+              logoClassName="max-h-7 w-auto max-w-full"
+              wordmarkClassName="text-[0.8rem] leading-none"
             />
           </span>
         ) : (

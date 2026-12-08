@@ -107,7 +107,14 @@ export default async function HomePage() {
   // Server-side card projections — the client payload carries only what the
   // sections render (never the full catalog).
   const featuredItems = toCardItems(featuredPage.items);
+  // The Most Popular shelf prefers the TEREA brand range but must never
+  // blank itself while the catalog HAS stock (admin-authored catalogs can
+  // name brands differently) — fall back to the featured shelf, so the
+  // "bestsellers land here" placeholder renders ONLY for a truly empty
+  // catalog.
+  const hasTerea = brands.some((brand) => brand.slug === "terea");
   const tereaItems = toCardItems(tereaPage.items);
+  const popularItems = tereaItems.length > 0 ? tereaItems : featuredItems;
   const newItems = toCardItems(newestPage.items.filter((item) => item.isNew)).slice(0, 3);
 
   return (
@@ -120,7 +127,11 @@ export default async function HomePage() {
       <OriginSection COUNTS={originCounts} />
 
       <SectionContainer spacing="default">
-        <PopularSection ITEMS={tereaItems} />
+        <PopularSection
+          ITEMS={popularItems}
+          CTA_HREF={hasTerea ? "/brand/terea" : "/discover"}
+          CTA_LABEL={hasTerea ? "Shop all TEREA" : "Browse the catalog"}
+        />
       </SectionContainer>
 
       <SectionContainer spacing="default">

@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: BrandPageProps): Promise<Meta
 }
 
 const chipClass =
-  "inline-flex items-center rounded-full border border-line bg-elevated/40 px-3 py-1.5 text-[0.75rem] leading-none text-muted-foreground";
+  "inline-flex min-h-9 items-center rounded-full border border-line bg-elevated/40 px-3.5 text-[0.8rem] text-muted-foreground";
 
 /** Sky-palette accent per brand channel — mirrors the design tokens in
  *  globals.css (--violet #1e6ba3, --ice #20718f, --magenta #9c5f6d) so
@@ -155,6 +155,9 @@ export default async function BrandPage({ params }: BrandPageProps) {
             query={{ brand: brand.slug }}
             showOriginFilter
             originFilterContext={{ brand: brand.slug }}
+            showSearch
+            searchPlaceholder={`Search ${brand.name} products…`}
+            showAvailability
             emptyTitle={`No ${brand.name} products listed yet`}
             emptyBody="This brand's regional range is being curated — check the collections in the meantime."
           />

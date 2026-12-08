@@ -6,7 +6,6 @@ import { Link } from "@/components/shared/shop-link";
 import { PackageSearch, Search } from "lucide-react";
 import { PageHeading } from "@/components/layout/page-heading";
 import { PageContainer } from "@/components/layout/page-container";
-import { CategoryCard } from "@/components/shared/category-card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadMoreGrid } from "@/components/shared/load-more-grid";
 import { OriginFilterChips } from "@/components/shared/origin-filter-chips";
@@ -14,24 +13,17 @@ import { SeoContent } from "@/components/shared/seo-content";
 import { FilterBar } from "@/components/shared/admin-primitives";
 import { Select } from "@/components/forms/fields";
 import { SORT_OPTIONS, type SortKey } from "@/lib/catalog-sort";
+import { AVAILABILITY_OPTIONS, type AvailabilityFilter } from "@/lib/catalog-filters";
 import { catalogService } from "@/services/catalog";
 import { toCardItems } from "@/lib/catalog-card";
 import { ORIGIN_LINES, originCountsFor } from "@/lib/catalog-origin";
 import { scrollIntoViewSmooth } from "@/lib/motion";
 import type { CatalogCardItem } from "@/lib/catalog-card";
-import type { Availability, CatalogCategory } from "@/types";
+import type { CatalogCategory } from "@/types";
 
 const PAGE_SIZE = 16;
 
 type SortValue = SortKey;
-type AvailabilityFilter = Availability | "all";
-
-const AVAILABILITY_OPTIONS: Array<{ value: AvailabilityFilter; label: string }> = [
-  { value: "all", label: "All" },
-  { value: "in_stock", label: "Available" },
-  { value: "low_stock", label: "Low stock" },
-  { value: "out_of_stock", label: "Out of stock" },
-];
 
 /**
  * DiscoverView — the full-catalog browsing grid, loaded in batches.
@@ -195,7 +187,7 @@ export function DiscoverView({
             value={sort}
             onChange={(e) => onSortChange(e.target.value as SortValue)}
             disabled={loading}
-            className="h-11 w-44 text-[0.8rem]"
+            className="h-11 w-48 text-[0.8rem]"
           >
             {SORT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -211,26 +203,6 @@ export function DiscoverView({
           ariaLabel="Filter by availability"
         />
       </div>
-
-      {/* Collections intro — every collection card, always in view */}
-      <section aria-labelledby="collections-heading" className="pb-4">
-        <div className="mb-4 flex items-baseline justify-between gap-3">
-          <h2 id="collections-heading" className="font-display text-h3 font-semibold text-foreground">
-            Collections
-          </h2>
-          <Link
-            href="/collections"
-            className="shrink-0 text-[0.8rem] text-muted-foreground transition-colors hover:text-foreground"
-          >
-            All collections
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-          {categories.map((c, i) => (
-            <CategoryCard key={c.id} category={c} index={i} />
-          ))}
-        </div>
-      </section>
 
       {/* Results — 16 per batch behind a Load more control (no page numbers) */}
       <section ref={resultsRef} aria-label="Catalog results" className="scroll-mt-28 pt-10">

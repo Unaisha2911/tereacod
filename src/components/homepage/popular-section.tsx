@@ -24,7 +24,18 @@ import type { CatalogCardItem } from "@/lib/catalog-card";
  * opacity 0 — reading as "the products are missing". The shelf therefore
  * paints immediately, JS or not.
  */
-export function PopularSection({ ITEMS }: { ITEMS: CatalogCardItem[] }) {
+export function PopularSection({
+  ITEMS,
+  CTA_HREF = "/brand/terea",
+  CTA_LABEL = "Shop all TEREA",
+}: {
+  ITEMS: CatalogCardItem[];
+  /** Shelf CTA — the TEREA brand page when that brand exists, /discover
+   *  when the shelf fell back to the featured catalog (admin-authored
+   *  catalogs may name their brands differently). */
+  CTA_HREF?: string;
+  CTA_LABEL?: string;
+}) {
   const trackRef = useRef<HTMLDivElement>(null);
 
   const scrollByCards = (direction: 1 | -1) => {
@@ -57,10 +68,10 @@ export function PopularSection({ ITEMS }: { ITEMS: CatalogCardItem[] }) {
               the same day from Dubai.
             </p>
             <Link
-              href="/brand/terea"
+              href={CTA_HREF}
               className="mt-7 inline-flex items-center gap-2 rounded-full bg-[var(--violet)] px-6 py-3 text-sm font-semibold uppercase tracking-[0.08em] text-white transition-transform hover:-translate-y-0.5 hover:bg-[var(--violet-soft)]"
             >
-              Shop all TEREA
+              {CTA_LABEL}
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>

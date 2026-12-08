@@ -577,7 +577,30 @@ export async function listFlavourFamilies(): Promise<FlavourFamily[]> {
          WHERE p.published_at IS NOT NULL AND c.slug = 'terea-sticks'
          ORDER BY p.name`
       )
-      .catch(() => [] as Array<{ name: string }>);
+      .catch((error) => {
+        // Never swallow silently — a transient D1 hiccup used to render as
+        // an "empty catalog" placeholder with no trace in the logs.
+        console.error("[catalog] flavour families query failed", error);
+        return [] as Array<{ name: string }>;
+      });
+
+    // Fallback for admin-authored catalogs: the shelf families derive from
+    // the TEREA-sticks category, but a renamed/added category must not
+    // blank the section — fall back to every published stick product
+    // (device hardware, i.e. IQOS-* names, excluded).
+    let source = rows;
+    if (source.length === 0) {
+      source = await db
+        .all<{ name: string }>(
+          `SELECT name FROM products
+           WHERE published_at IS NOT NULL AND name NOT LIKE 'IQOS%'
+           ORDER BY name`
+        )
+        .catch((error) => {
+          console.error("[catalog] flavour families fallback query failed", error);
+          return [] as Array<{ name: string }>;
+        });
+    }
 
     const familyFor = (name: string): string => {
       const flavour = name.replace(/^TEREA\s+/i, "").trim();
@@ -591,7 +614,7 @@ export async function listFlavourFamilies(): Promise<FlavourFamily[]> {
     };
 
     const counts = new Map<string, number>();
-    for (const row of rows) {
+    for (const row of source) {
       const family = familyFor(row.name);
       if (!family) continue;
       counts.set(family, (counts.get(family) ?? 0) + 1);

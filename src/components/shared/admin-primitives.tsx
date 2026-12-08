@@ -58,7 +58,7 @@ export function FilterBar<T extends string>({
   ariaLabel,
   className,
 }: {
-  options: FilterOption<T>[];
+  options: ReadonlyArray<FilterOption<T>>;
   value: T | "all";
   onChange: (next: T | "all") => void;
   ariaLabel: string;
@@ -74,7 +74,7 @@ export function FilterBar<T extends string>({
           aria-pressed={value === opt.value}
           onClick={() => onChange(opt.value)}
           className={cn(
-            "min-h-11 rounded-full border px-3.5 text-[0.8rem] font-medium transition-colors",
+            "min-h-11 rounded-full border px-4 text-[0.8rem] font-medium transition-colors",
             value === opt.value
               ? "border-violet-glow/50 bg-violet-glow/15 text-foreground"
               : "border-line text-muted-foreground hover:border-line-strong hover:text-foreground"

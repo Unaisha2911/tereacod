@@ -1,6 +1,7 @@
 import { Link } from "@/components/shared/shop-link";
 import { ArrowRight } from "lucide-react";
 import { RevealSection } from "@/components/atmosphere/reveal-section";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { SectionContainer } from "@/components/layout/page-container";
 import type { Brand } from "@/types";
 
@@ -93,25 +94,20 @@ export function BrandSection({
                         aria-label={`${brand.name} — ${count} ${count === 1 ? "product" : "products"} listed`}
                         className={`group/card flex h-full flex-col justify-between gap-3 rounded-2xl border border-line bg-elevated/60 px-5 py-4 transition-[border-color,box-shadow,background-color] duration-300 hover:bg-card hover:shadow-[0_14px_36px_-22px_rgba(30,107,163,0.4)] ${BRAND_HOVER[brand.accent] ?? BRAND_HOVER.violet}`}
                       >
-                        {/* Logo plate — DB-driven logo, wordmark fallback so
-                            the wall never breaks for a logo-less brand. The
-                            seeded logos are wordmarks, so the name IS the
-                            visual — no duplicate text under it. */}
-                        {brand.logo ? (
-                          <span className="flex h-9 items-center">
-                            <img
-                              src={brand.logo}
-                              alt={`${brand.name} logo`}
-                              loading="lazy"
-                              decoding="async"
-                              className="max-h-9 w-auto object-contain transition-transform duration-300 group-hover/card:scale-[1.04]"
-                            />
-                          </span>
-                        ) : (
-                          <span className="flex h-9 items-center font-neon text-lg font-bold uppercase tracking-[0.06em] text-foreground">
-                            {brand.name}
-                          </span>
-                        )}
+                        {/* Logo plate — DB-driven logo with wordmark fallback
+                            (BrandLogo swaps to the wordmark if the media URL
+                            is missing or fails to load), so the wall never
+                            breaks for a logo-less brand. The seeded logos are
+                            wordmarks, so the name IS the visual — no
+                            duplicate text under it. */}
+                        <span className="flex h-9 items-center">
+                          <BrandLogo
+                            name={brand.name}
+                            logo={brand.logo}
+                            logoClassName="max-h-9 w-auto transition-transform duration-300 group-hover/card:scale-[1.04]"
+                            wordmarkClassName="text-lg"
+                          />
+                        </span>
                         <span className="text-[0.78rem] text-muted-foreground">
                           {count} {count === 1 ? "product" : "products"}
                         </span>

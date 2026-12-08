@@ -281,7 +281,7 @@ export function SearchView({ initialCategories = [] }: { initialCategories?: Cat
               <Link
                 key={c.id}
                 href={`/collections/${c.slug}`}
-                className="inline-flex min-h-9 items-center rounded-full border border-line px-3.5 text-[0.8rem] text-muted-foreground transition-colors hover:border-violet-glow/50 hover:text-foreground"
+                className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-[0.8rem] font-medium text-muted-foreground transition-colors hover:border-line-strong hover:text-foreground"
               >
                 {c.name}
               </Link>
