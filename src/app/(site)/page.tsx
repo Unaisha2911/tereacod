@@ -1,15 +1,29 @@
 import type { Metadata } from "next";
-import { BrandCollectionSection } from "@/components/homepage/brand-collection-section";
-import { BrandIntroSection } from "@/components/homepage/brand-intro-section";
-import { CollectionPreview } from "@/components/homepage/collection-preview";
-import { CompanySection } from "@/components/homepage/company-section";
 import { HeroSection } from "@/components/homepage/hero-section";
 import { OriginSection } from "@/components/homepage/origin-section";
-import { ProductCategoriesSection } from "@/components/homepage/product-categories-section";
-import { StoreCollectionsSection } from "@/components/homepage/store-collections-section";
+import { PopularSection } from "@/components/homepage/popular-section";
+import { NewArrivalsBanner } from "@/components/homepage/new-arrivals-banner";
+import { CategorySection } from "@/components/homepage/category-section";
+import { FlavourSection } from "@/components/homepage/flavour-section";
+import { BrandSection } from "@/components/homepage/brand-section";
+import { FreeDeliveryStrip } from "@/components/homepage/free-delivery-strip";
+import { TrustSection } from "@/components/homepage/trust-section";
+import { CompanySection } from "@/components/homepage/company-section";
 import { SupportSection } from "@/components/homepage/support-section";
-import { getBrands, getCategories, getSettings } from "@/server/data";
-import { brandItemCounts, listProducts } from "@/server/repos/catalog";
+import { SectionContainer } from "@/components/layout/page-container";
+import {
+  getBrands,
+  getBrandItemCounts,
+  getCategories,
+  getDeliveryConfigRepo,
+  getFlavourFamilies,
+  getNewProductCount,
+  getOriginProductCounts,
+  getPublishedProductCount,
+  getSettings,
+} from "@/server/data";
+import { listProducts } from "@/server/repos/catalog";
+import { ORIGIN_LINES } from "@/lib/catalog-origin";
 import { toCardItems } from "@/lib/catalog-card";
 import { canonical, itemListJsonLd, JsonLd } from "@/lib/seo";
 
@@ -36,60 +50,93 @@ export const metadata: Metadata = {
 };
 
 /**
- * Homepage — electric section flow:
- * hero → products → categories → store collections (TEREA sticks /
- * IQOS devices) → brand collection → origins → the brand → company
- * facts → support.
- * Shell chrome (header, footer, bottom nav, age gate)
- * comes from the (site) layout.
+ * Homepage — the reference storefront's full section flow, every section
+ * fed from the live catalog:
+ *
+ *   hero (featured carousel + search + quick links)
+ *   → origins (Discover Our Origins, live counts)
+ *   → most popular choices (featured band + shelf)
+ *   → new arrivals banner (isNew products)
+ *   → categories (photo cards)
+ *   → flavours (DB-derived flavour families)
+ *   → brands (brand wall, live counts)
+ *   → free delivery strip (delivery config from settings)
+ *   → why TereaCOD (assurances) → company facts → support
+ *
+ * Shell chrome (header, footer, bottom nav, age gate) comes from the
+ * (site) layout — untouched by this redesign.
+ *
+ * PERF BUDGET: two bounded list pages (featured 8 / newest 8) + cached
+ * taxonomy counts + settings — no full-catalog hydration on this path.
  */
 export default async function HomePage() {
-  // Perf: the homepage needs 8 featured cards + per-brand counts — not the
-  // full catalog. listProducts({featured}) is one cached 8-row page;
-  // brandItemCounts() is one cached COUNT query. The former
-  // listAllPublishedProducts() hydration (500 rows + 5 child queries + JSON
-  // parsing) is gone from this path.
-  const [featuredPage, brands, categories, settings, brandCounts] = await Promise.all([
+  const [
+    featuredPage,
+    newestPage,
+    categories,
+    brands,
+    brandCounts,
+    settings,
+    deliveryConfig,
+    originCounts,
+    flavours,
+    productCount,
+    newCount,
+  ] = await Promise.all([
     listProducts({ sort: "featured", pageSize: 8 }),
-    getBrands(),
+    listProducts({ sort: "newest", pageSize: 8 }),
     getCategories(),
+    getBrands(),
+    getBrandItemCounts(),
     getSettings(),
-    brandItemCounts(),
+    getDeliveryConfigRepo(),
+    getOriginProductCounts(),
+    getFlavourFamilies(),
+    getPublishedProductCount(),
+    getNewProductCount(),
   ]);
 
-  // Server-side trims — the full catalog stays on the server; the client
-  // payload only carries what each section renders (was: the entire
-  // catalog serialized into every homepage response).
+  // Server-side card projections — the client payload carries only what the
+  // sections render (never the full catalog).
   const featuredItems = toCardItems(featuredPage.items);
-
-  // The two storefront pillars (TEREA Sticks / IQOS Devices) get their own
-  // dedicated showcase section below — keep them out of the generic
-  // category grid so they never render twice on the homepage.
-  const STORE_COLLECTION_SLUGS = new Set(["terea-sticks", "iqos-devices"]);
-  const gridCategories = categories.filter((category) => !STORE_COLLECTION_SLUGS.has(category.slug));
+  const newItems = toCardItems(newestPage.items.filter((item) => item.isNew)).slice(0, 3);
 
   return (
     <>
-      {/* ItemList rich result — mirrors the featured strip rendered below. */}
-      <JsonLd data={itemListJsonLd(featuredItems, "Featured TEREA sticks — TereaCOD UAE")} />
-      {/* Atmosphere note: the homepage carries no hero/section smoke or
-          glow layers — the former ambient smoke engine has been removed
-          and sections rely on static colour washes only. */}
-      <HeroSection />
-      <CollectionPreview CATALOG_ITEMS={featuredItems} />
-      {/* Generic collection grid — hidden entirely while the only categories
-          are the two pillars showcased right below (empty-catalog state). */}
-      {gridCategories.length > 0 && (
-        <ProductCategoriesSection CATALOG_CATEGORIES={gridCategories} />
-      )}
-      {/* The two storefront pillars — TEREA sticks & IQOS devices. */}
-      <StoreCollectionsSection />
-      <BrandCollectionSection BRANDS={brands} ITEM_COUNTS={brandCounts} />
-      {/* Seven TEREA sourcing lines — one crawlable landing page each. */}
-      <OriginSection />
-      <BrandIntroSection />
-      <CompanySection />
-      <SupportSection SITE_SETTINGS={settings} />
+      {/* ItemList rich result — mirrors the popular shelf rendered below. */}
+      <JsonLd data={itemListJsonLd(featuredItems, "Most popular TEREA sticks — TereaCOD UAE")} />
+
+      <HeroSection FEATURED_ITEMS={featuredItems} />
+
+      <OriginSection COUNTS={originCounts} />
+
+      <SectionContainer spacing="default">
+        <PopularSection ITEMS={featuredItems.slice(0, 8)} />
+      </SectionContainer>
+
+      <SectionContainer spacing="default">
+        <NewArrivalsBanner ITEMS={newItems} NEW_COUNT={newCount} />
+      </SectionContainer>
+
+      <CategorySection CATEGORIES={categories} />
+
+      <SectionContainer spacing="default">
+        <FlavourSection FLAVOURS={flavours} />
+      </SectionContainer>
+
+      <BrandSection BRANDS={brands} ITEM_COUNTS={brandCounts} />
+
+      <SectionContainer spacing="default">
+        <FreeDeliveryStrip THRESHOLD_FILS={deliveryConfig.freeThresholdFils} />
+      </SectionContainer>
+
+      <TrustSection />
+
+      <CompanySection PRODUCT_COUNT={productCount} ORIGIN_COUNT={ORIGIN_LINES.length} />
+
+      <SectionContainer spacing="default" className="pb-20 sm:pb-24">
+        <SupportSection SITE_SETTINGS={settings} />
+      </SectionContainer>
     </>
   );
 }

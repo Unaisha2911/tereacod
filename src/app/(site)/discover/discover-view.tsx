@@ -290,7 +290,8 @@ export function DiscoverView({
           },
         ]}
         links={ORIGIN_LINES.map((line) => ({
-          label: `TEREA ${line.flag} ${line.chipLabel} sticks`,
+          label: `TEREA ${line.chipLabel} sticks`,
+          flagCode: line.flagCode,
           href: `/origin/${line.slug}`,
           description: `The ${line.chipLabel} origin line with UAE delivery.`,
         }))}

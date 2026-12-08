@@ -7,6 +7,7 @@ import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { CatalogBrowser } from "@/components/shared/catalog-browser";
 import { toCardItems } from "@/lib/catalog-card";
 import { SeoContent } from "@/components/shared/seo-content";
+import { CountryFlag } from "@/components/shared/country-flag";
 import { getCategoryBySlugRepo } from "@/server/data";
 import { listProducts } from "@/server/repos/catalog";
 import { ORIGIN_LINES } from "@/lib/catalog-origin";
@@ -136,7 +137,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
                 href={`/origin/${line.slug}?collection=${category.slug}`}
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-[0.8rem] text-muted-foreground transition-colors hover:border-violet-glow/50 hover:text-foreground"
               >
-                <span aria-hidden="true">{line.flag}</span>
+                <CountryFlag code={line.flagCode} className="w-[1.05rem]" />
                 {line.chipLabel}
               </Link>
             ))}
@@ -179,7 +180,8 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
           ]}
           links={[
             ...ORIGIN_LINES.map((line) => ({
-              label: `TEREA ${line.flag} ${line.chipLabel} sticks`,
+              label: `TEREA ${line.chipLabel} sticks`,
+              flagCode: line.flagCode,
               href: `/origin/${line.slug}`,
               description: `Shop the ${line.chipLabel} origin line with UAE delivery.`,
             })),

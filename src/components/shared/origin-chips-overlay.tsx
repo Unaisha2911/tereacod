@@ -13,6 +13,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn, formatAED } from "@/lib/utils";
+import { CountryFlag } from "@/components/shared/country-flag";
 import type { OriginLine } from "@/lib/catalog-origin";
 
 /**
@@ -65,9 +66,7 @@ export function OriginChipsOverlay({
           className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-white/90 px-2.5 py-1 text-[0.65rem] font-semibold text-foreground shadow-[0_2px_8px_-4px_rgba(23,68,105,0.3)] backdrop-blur-sm"
           title={`Origin: ${line.label}`}
         >
-          <span aria-hidden="true" className="text-[0.8rem] leading-none">
-            {line.flag}
-          </span>
+          <CountryFlag code={line.flagCode} className="w-[1.05rem]" />
           {line.chipLabel}
         </span>
       </div>
@@ -128,9 +127,10 @@ export function OriginChipsOverlay({
                       }
                       className="flex min-h-11 items-center gap-3 rounded-xl border border-line bg-card px-3.5 py-2.5 transition-colors hover:border-violet-glow/50 hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-glow/50"
                     >
-                      <span aria-hidden="true" className="text-lg leading-none">
-                        {line.flag}
-                      </span>
+                      <CountryFlag
+                        code={line.flagCode}
+                        className="w-5 shrink-0"
+                      />
                       <span className="min-w-0 flex-1 truncate text-[0.86rem] font-medium text-foreground">
                         {line.label}
                       </span>

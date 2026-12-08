@@ -24,8 +24,10 @@ export interface OriginLine {
   label: string;
   /** Compact chip label (multi line reads better shortened). */
   chipLabel: string;
-  /** Flag emoji shown on chips, cards and the homepage origin grid. */
+  /** Flag emoji — admin console fallback only (storefront renders SVG flags). */
   flag: string;
+  /** ISO 3166-1 alpha-2 code — resolves to /flags/<code>.svg on the storefront. */
+  flagCode: string;
   /** Exact product `origin` column value this line maps to. */
   dbValue: string;
   /** One-line blurb for the homepage origin card grid. */
@@ -48,6 +50,7 @@ export const ORIGIN_LINES: readonly OriginLine[] = [
     label: "Uzbekistan",
     chipLabel: "Uzbekistan",
     flag: "🇺🇿",
+    flagCode: "uz",
     dbValue: "Uzbekistan",
     cardBlurb: "Smooth toasted tobaccos and balanced Amber lines sourced from Uzbekistan.",
     intro:
@@ -84,6 +87,7 @@ export const ORIGIN_LINES: readonly OriginLine[] = [
     label: "Tajikistan",
     chipLabel: "Tajikistan",
     flag: "🇹🇯",
+    flagCode: "tj",
     dbValue: "Tajikistan",
     cardBlurb: "Rich, deep toasted-tobacco editions sourced from Tajikistan.",
     intro:
@@ -120,6 +124,7 @@ export const ORIGIN_LINES: readonly OriginLine[] = [
     label: "Kyrgyzstan",
     chipLabel: "Kyrgyzstan",
     flag: "🇰🇬",
+    flagCode: "kg",
     dbValue: "Kyrgyzstan",
     cardBlurb: "Crisp menthol and cooling editions sourced from Kyrgyzstan.",
     intro:
@@ -156,6 +161,7 @@ export const ORIGIN_LINES: readonly OriginLine[] = [
     label: "Indonesia",
     chipLabel: "Indonesia",
     flag: "🇮🇩",
+    flagCode: "id",
     dbValue: "Indonesia",
     cardBlurb: "Dimension Series rarities, Golden Edition and tropical Pearl editions.",
     intro:
@@ -192,6 +198,7 @@ export const ORIGIN_LINES: readonly OriginLine[] = [
     label: "Switzerland (Duty Free)",
     chipLabel: "Switzerland (Duty Free)",
     flag: "🇨🇭",
+    flagCode: "ch",
     dbValue: "Switzerland (Duty Free)",
     cardBlurb: "The widest flavour spread — Waves, Pearls and classics via Swiss duty-free.",
     intro:
@@ -228,6 +235,7 @@ export const ORIGIN_LINES: readonly OriginLine[] = [
     label: "Japan",
     chipLabel: "Japan",
     flag: "🇯🇵",
+    flagCode: "jp",
     dbValue: "Japan",
     cardBlurb: "The menthol benchmark — Black Menthol, Purple Menthol and the Regular family.",
     intro:
@@ -264,6 +272,7 @@ export const ORIGIN_LINES: readonly OriginLine[] = [
     label: "Italy",
     chipLabel: "Italy",
     flag: "🇮🇹",
+    flagCode: "it",
     dbValue: "Italy",
     cardBlurb: "European-market classics with a refined, balanced draw.",
     intro:
@@ -525,7 +534,10 @@ export function originCountsFor(items: OriginResolvable[]): Record<string, numbe
 export interface OriginChipOption {
   slug: string;
   label: string;
+  /** Emoji fallback (admin surfaces). */
   flag: string;
+  /** ISO code — resolves to /flags/<code>.svg on the storefront chip. */
+  flagCode: string;
 }
 
 /**
@@ -556,6 +568,7 @@ export function originChipDataForItem(item: {
     slug: line.slug,
     label: line.label,
     flag: line.flag,
+    flagCode: line.flagCode,
   });
 
   const byVariantId: Record<string, OriginChipOption> = {};

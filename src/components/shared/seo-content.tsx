@@ -1,5 +1,6 @@
 import { Link } from "@/components/shared/shop-link";
 import { ArrowUpRight } from "lucide-react";
+import { CountryFlag } from "@/components/shared/country-flag";
 
 /**
  * SeoContent — below-the-fold editorial content on listing pages.
@@ -13,6 +14,8 @@ export interface SeoContentLink {
   label: string;
   href: string;
   description?: string;
+  /** ISO flag code — renders the country flag beside the label. */
+  flagCode?: string;
 }
 
 export interface SeoContentBlock {
@@ -61,7 +64,15 @@ export function SeoContent({
               className="group flex items-start justify-between gap-3 rounded-2xl border border-line bg-card p-4 transition-colors hover:border-violet-glow/40"
             >
               <span>
-                <span className="block text-[0.92rem] font-semibold text-foreground">{link.label}</span>
+                <span className="flex items-center gap-2 text-[0.92rem] font-semibold text-foreground">
+                  {link.flagCode && (
+                    <CountryFlag
+                      code={link.flagCode}
+                      className="w-[1.15rem] shrink-0"
+                    />
+                  )}
+                  {link.label}
+                </span>
                 {link.description && (
                   <span className="mt-1 block text-[0.78rem] leading-relaxed text-muted-foreground">
                     {link.description}

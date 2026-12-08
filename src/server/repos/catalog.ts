@@ -29,6 +29,7 @@ import type {
 } from "@/types";
 import type { SortKey } from "@/lib/catalog-sort";
 import { composeSearchKeywords } from "@/lib/search-keywords";
+import { ORIGIN_LINES } from "@/lib/catalog-origin";
 import { filsToAED } from "@/server/money";
 import { newId } from "@/server/ids";
 
@@ -374,7 +375,16 @@ export async function listBrands(): Promise<Brand[]> {
     established: string | null;
     accent: string;
     featured: number;
-  }>(`SELECT * FROM brands ORDER BY position, name`);
+    logo_url: string | null;
+  }>(
+    // LEFT JOIN media_assets on logo_media_id — the admin (or seed) points
+    // logo_media_id at a media row and its public URL flows straight to the
+    // storefront tiles; a brand without a logo falls back to its wordmark.
+    `SELECT b.*, m.url AS logo_url
+     FROM brands b
+     LEFT JOIN media_assets m ON m.id = b.logo_media_id AND m.deleted_at IS NULL
+     ORDER BY b.position, b.name`
+  );
   return rows.map((row) => ({
     id: row.id,
     slug: row.slug,
@@ -385,6 +395,7 @@ export async function listBrands(): Promise<Brand[]> {
     origin: row.origin ?? "",
     established: row.established ?? "",
     accent: row.accent as Brand["accent"],
+    logo: row.logo_url ?? null,
     featured: row.featured === 1,
   }));
   });
@@ -420,6 +431,23 @@ export async function publishedProductCount(): Promise<number> {
     const db = await getDb();
     const row = await db.get<{ count: number }>(
       `SELECT COUNT(*) AS count FROM products WHERE published_at IS NOT NULL`
+    );
+    return row?.count ?? 0;
+  });
+}
+
+/**
+ * Published products flagged as new arrivals — the homepage "New Arrivals"
+ * banner reports the honest store-wide count, not the count that happens
+ * to ride along in the newest list page (which sorts by publish date, so
+ * flagged items can sit outside the first 8 rows).
+ */
+export async function newProductCount(): Promise<number> {
+  return cached("catalog:new-count", CACHE_TTL.catalogList, async () => {
+    const db = await getDb();
+    const row = await db.get<{ count: number }>(
+      `SELECT COUNT(*) AS count FROM products
+       WHERE published_at IS NOT NULL AND is_new = 1`
     );
     return row?.count ?? 0;
   });
@@ -467,6 +495,115 @@ export async function originFacetCounts(
         .catch(() => [] as Array<{ slug: string; count: number }>),
     ]);
     return { collections: collectionRows, brands: brandRows };
+  });
+}
+
+/**
+ * Published product count PER ORIGIN LINE — the homepage "Discover Our
+ * Origins" cards show a live "N products" figure per sourcing line, so the
+ * numbers must come from the catalog, not from static copy. The origin
+ * match mirrors originFacetCounts/listProducts exactly (product-level
+ * `origin` column OR per-origin variant labels resolved loosely), so the
+ * card count always agrees with the shelf the card links to.
+ * One cached wrapper over seven bounded COUNT queries (one per line).
+ */
+export async function originProductCounts(): Promise<Record<string, number>> {
+  return cached("catalog:origin-product-counts", CACHE_TTL.taxonomy, async () => {
+    const db = await getDb();
+    const counts = await Promise.all(
+      ORIGIN_LINES.map(async (line) => {
+        const originWhere = `(p.origin = ? OR EXISTS (
+          SELECT 1 FROM product_variants pv
+          WHERE pv.product_id = p.id AND pv.type = 'origin'
+            AND (LOWER(pv.label) = LOWER(?) OR pv.label LIKE '%' || ? || '%')
+        ))`;
+        const row = await db
+          .get<{ count: number }>(
+            `SELECT COUNT(*) AS count FROM products p
+             WHERE p.published_at IS NOT NULL AND ${originWhere}`,
+            [line.dbValue, line.dbValue, line.dbValue]
+          )
+          .catch(() => ({ count: 0 }));
+        return [line.slug, row?.count ?? 0] as const;
+      })
+    );
+    return Object.fromEntries(counts);
+  });
+}
+
+/**
+ * FLAVOUR FAMILIES — the homepage "Explore Flavors" chips.
+ *
+ * TEREA flavour identity lives in the product NAMES the admin authors
+ * ("TEREA Amber", "TEREA Black Menthol", "TEREA Purple Wave"…), so the
+ * chip list is derived live from published terea-sticks names instead of
+ * a hard-coded flavour list — a renamed/added product updates the shelf
+ * on the next cache cycle. Derivation:
+ *   • multi-word names collapse to their flavour family (Black Menthol →
+ *     Menthol, Purple Wave → Purple, Sun Pearl → Pearl, Smooth Regular →
+ *     Regular, Yugen Dimension → Yugen);
+ *   • single-word names are the family (Amber, Silver, Turquoise…).
+ * Swatches are PRESENTATIONAL only — flavour-identity colours keyed by
+ * family with a brand fallback, the same way variant swatches render.
+ */
+export interface FlavourFamily {
+  label: string;
+  count: number;
+  swatch: string;
+}
+
+const FLAVOUR_SWATCHES: Record<string, string> = {
+  Menthol: "#17795e",
+  Mint: "#2e9e6b",
+  Purple: "#7c5cbf",
+  Amber: "#b47a3a",
+  Bronze: "#8a6a4f",
+  Sienna: "#a2543a",
+  Silver: "#9aa7b1",
+  Turquoise: "#2aa6a0",
+  Yellow: "#d4a836",
+  Pearl: "#dfc9a2",
+  Regular: "#6b4f3f",
+  Yugen: "#4a3f63",
+};
+
+export async function listFlavourFamilies(): Promise<FlavourFamily[]> {
+  return cached("catalog:flavour-families", CACHE_TTL.taxonomy, async () => {
+    const db = await getDb();
+    const rows = await db
+      .all<{ name: string }>(
+        `SELECT p.name FROM products p
+         JOIN categories c ON c.id = p.category_id
+         WHERE p.published_at IS NOT NULL AND c.slug = 'terea-sticks'
+         ORDER BY p.name`
+      )
+      .catch(() => [] as Array<{ name: string }>);
+
+    const familyFor = (name: string): string => {
+      const flavour = name.replace(/^TEREA\s+/i, "").trim();
+      if (/^black\s+menthol$/i.test(flavour)) return "Menthol";
+      if (/^purple\b/i.test(flavour)) return "Purple";
+      if (/^\w+\s+pearl$/i.test(flavour)) return "Pearl";
+      if (/^\w+\s+regular$/i.test(flavour)) return "Regular";
+      if (/^yugen\b/i.test(flavour)) return "Yugen";
+      // Single-word flavour ("Amber", "Bronze"…) or already-compact label.
+      return flavour.split(/\s+/)[0];
+    };
+
+    const counts = new Map<string, number>();
+    for (const row of rows) {
+      const family = familyFor(row.name);
+      if (!family) continue;
+      counts.set(family, (counts.get(family) ?? 0) + 1);
+    }
+
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([label, count]) => ({
+        label,
+        count,
+        swatch: FLAVOUR_SWATCHES[label] ?? "#17598c",
+      }));
   });
 }
 

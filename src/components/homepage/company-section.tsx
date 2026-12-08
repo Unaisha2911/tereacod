@@ -9,27 +9,34 @@ import { revealViewport, staggerContainer, staggerItem } from "@/lib/motion";
 
 type CompanyStat = { value: string; label: string; compact?: boolean };
 
-const COMPANY_STATS: CompanyStat[] = [
-  { value: "2021", label: "Trading from Dubai since" },
-  { value: "100%", label: "Authenticity-checked stock" },
-  { value: "AED", label: "Transparent local pricing", compact: true },
-  { value: "UAE-wide", label: "Delivery coverage", compact: true },
-];
-
-/**
- * CompanySection — company facts and authenticity posture.
- * Left: staggered stat figures; right: company copy and credential list.
- */
-type Credential = { label: string; note?: string };
-
-const COMPANY_CREDENTIALS: Credential[] = [
+const COMPANY_CREDENTIALS = [
   { label: "Trade licence · Dubai DED", note: "Details on request" },
   { label: "Batch testing documentation per liquid" },
   { label: "TPD-style notification identifiers on packs" },
 ];
 
-export function CompanySection() {
+/**
+ * CompanySection — company facts and authenticity posture, now fed from
+ * the live catalog: the product and origin-line figures are the published
+ * catalog size and the stocked sourcing-line count (server-computed), so
+ * the stats move as the admin authors the catalog. Left: staggered stat
+ * figures; right: company copy and credential list.
+ */
+export function CompanySection({
+  PRODUCT_COUNT,
+  ORIGIN_COUNT,
+}: {
+  PRODUCT_COUNT: number;
+  ORIGIN_COUNT: number;
+}) {
   const reduced = useReducedMotion();
+
+  const COMPANY_STATS: CompanyStat[] = [
+    { value: String(PRODUCT_COUNT), label: "Products live in the catalog" },
+    { value: String(ORIGIN_COUNT), label: "Sourcing lines stocked" },
+    { value: "2021", label: "Trading from Dubai since" },
+    { value: "100%", label: "Authenticity-checked stock" },
+  ];
 
   return (
     <SectionContainer spacing="lg">
@@ -68,10 +75,10 @@ export function CompanySection() {
           <RevealSection delay={0.1}>
             <p className="text-[0.95rem] leading-relaxed text-muted-foreground">
               TereaCOD Trading L.L.C. operates from Downtown Dubai as the
-              UAE's home for premium vaping. What we list is what we stock —
-              sourced through authorised channels, checked unit by unit and
-              priced transparently in AED, with the documentation published
-              before the marketing.
+              UAE&apos;s home for premium vaping. What we list is what we
+              stock — sourced through authorised channels, checked unit by
+              unit and priced transparently in AED, with the documentation
+              published before the marketing.
             </p>
 
             <ul className="mt-8 space-y-3">

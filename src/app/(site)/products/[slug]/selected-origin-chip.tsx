@@ -1,6 +1,7 @@
 "use client";
 
 import { Link } from "@/components/shared/shop-link";
+import { CountryFlag } from "@/components/shared/country-flag";
 import type { OriginChipData } from "@/lib/catalog-origin";
 
 /**
@@ -42,9 +43,7 @@ export function SelectedOriginChip({
       aria-label={`View all ${active.label} origin products`}
       className="inline-flex items-center gap-1.5 rounded-full border border-violet-glow/40 bg-foreground/[0.03] px-2.5 py-1 text-[0.72rem] font-medium tracking-wide text-violet-soft transition-colors hover:border-violet-glow/70"
     >
-      <span aria-hidden="true" className="text-[0.8rem] leading-none">
-        {active.flag}
-      </span>
+      <CountryFlag code={active.flagCode} className="w-[1.05rem]" />
       {active.label}
     </Link>
   );

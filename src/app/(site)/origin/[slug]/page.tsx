@@ -8,6 +8,7 @@ import { CatalogBrowser } from "@/components/shared/catalog-browser";
 import { OriginFilterChips } from "@/components/shared/origin-filter-chips";
 import { toCardItems } from "@/lib/catalog-card";
 import { SeoContent } from "@/components/shared/seo-content";
+import { CountryFlag } from "@/components/shared/country-flag";
 import { getBrands, getCategories, getOriginFacetCounts } from "@/server/data";
 import { listProducts } from "@/server/repos/catalog";
 import { ORIGIN_LINES, originLineBySlug, originSlugsForItem } from "@/lib/catalog-origin";
@@ -242,8 +243,11 @@ export default async function OriginPage({ params, searchParams }: OriginPagePro
 
         <header className="max-w-2xl pb-8 pt-8">
           <p className="text-label font-medium uppercase tracking-[0.22em] text-violet-soft">TEREA origin line</p>
-          <h1 className="pt-3 text-h1 font-bold">
-            <span aria-hidden="true" className="mr-2">{line.flag}</span>
+          <h1 className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-3 text-h1 font-bold">
+            <CountryFlag
+              code={line.flagCode}
+              className="w-9 rounded-md sm:w-10"
+            />
             TEREA {line.label} sticks
           </h1>
           <p className="pt-4 text-lead text-muted-foreground">{line.intro}</p>
@@ -342,7 +346,8 @@ export default async function OriginPage({ params, searchParams }: OriginPagePro
           title={`TEREA ${line.label} — delivery, pricing and the full flavour list`}
           blocks={line.seoBlocks}
           links={otherLines.map((other) => ({
-            label: `TEREA ${other.flag} ${other.chipLabel} sticks`,
+            label: `TEREA ${other.chipLabel} sticks`,
+            flagCode: other.flagCode,
             href: `/origin/${other.slug}`,
             description: `Compare against the ${line.chipLabel} line with UAE delivery.`,
           }))}

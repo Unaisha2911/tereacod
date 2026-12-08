@@ -118,6 +118,8 @@ export interface Brand {
   origin: string;
   established: string;
   accent: "violet" | "ice" | "magenta";
+  /** Logo URL resolved from media_assets via brands.logo_media_id (null → wordmark fallback). */
+  logo?: string | null;
   featured?: boolean;
 }
 

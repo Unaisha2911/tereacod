@@ -25,7 +25,10 @@ import {
   getCategory as getCategoryBySlug,
   brandItemCounts,
   publishedProductCount,
+  newProductCount,
   originFacetCounts,
+  originProductCounts,
+  listFlavourFamilies,
 } from "@/server/repos/catalog";
 import {
   getSiteSettings,
@@ -33,6 +36,7 @@ import {
   mobileNav as mobileNavRepo,
   footerColumns as footerColumnsRepo,
   legalNav as legalNavRepo,
+  getDeliveryConfig,
 } from "@/server/repos/settings";
 import {
   listLegalDocuments,
@@ -102,8 +106,28 @@ export function getPublishedProductCount(): Promise<number> {
   return publishedProductCount();
 }
 
+/** Published products flagged as new arrivals — homepage banner count. */
+export function getNewProductCount(): Promise<number> {
+  return newProductCount();
+}
+
 /** Collections/brands holding products on one origin line — cached GROUP BY counts. */
 export function getOriginFacetCounts(originLine: string) {
   return originFacetCounts(originLine);
+}
+
+/** Published product count per origin line slug — homepage origin cards. */
+export function getOriginProductCounts(): Promise<Record<string, number>> {
+  return originProductCounts();
+}
+
+/** Flavour families derived from published TEREA stick names — homepage flavour chips. */
+export function getFlavourFamilies() {
+  return listFlavourFamilies();
+}
+
+/** Delivery promises config (free-delivery threshold) — KV-backed, DB persisted. */
+export function getDeliveryConfigRepo() {
+  return getDeliveryConfig();
 }
 

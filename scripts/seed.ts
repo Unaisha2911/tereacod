@@ -462,6 +462,8 @@ const STORE_CATEGORIES = [
     description: "The full TEREA heat-not-burn stick range for IQOS ILUMA — every origin line, flavour family and edition on one shelf.",
     longDescription:
       "Browse the complete TEREA sticks collection: smooth toasted tobaccos, crisp menthols and click-capsule Pearl editions across all sourcing lines. Every pack is authenticity-checked, priced in AED and dispatched from Dubai with cash or card on delivery.",
+    /** Card photo — reuses a committed catalog photo's media row. */
+    image: "/products/iqos-stick-pack.jpg",
     accent: "violet",
     position: 1,
   },
@@ -472,6 +474,7 @@ const STORE_CATEGORIES = [
     description: "IQOS ILUMA heated-tobacco devices and official accessories — the hardware that heats every TEREA stick.",
     longDescription:
       "The IQOS devices collection: ILUMA and ILUMA i pocket devices, holders, chargers and official accessories. Authentic hardware, AED pricing and UAE-wide delivery with cash or card payment at the door.",
+    image: "/products/iqos-stick-device.jpg",
     accent: "ice",
     position: 2,
   },
@@ -511,6 +514,43 @@ for (const brand of CATALOG_SEED_BRANDS) {
   );
 }
 
+// Brand logos — each seed brand's logo is registered as a media_assets row
+// (folder 'brands') and linked through brands.logo_media_id, exactly like an
+// admin upload would be. Deterministic ids keyed by slug keep re-runs as
+// no-ops, and the UPDATE also back-fills logos onto brand rows that were
+// created by an earlier seed without one.
+for (const brand of CATALOG_SEED_BRANDS) {
+  if (!brand.logo) continue;
+  const filename = brand.logo.split("/").pop() ?? brand.logo;
+  const mediaId = `med_seed_brand_${brand.slug}_logo`;
+  db.prepare(
+    `INSERT OR IGNORE INTO media_assets
+       (id, filename, folder, type, mime, size_bytes, width, height, alt, status, r2_key, url, variants_json, uploaded_by, uploaded_at, deleted_at)
+     VALUES (?, ?, 'brands', 'image', 'image/svg+xml', 1200, 360, 120, ?, 'ready', ?, ?, '{}', 'seed', ?, NULL)`
+  ).run(
+    mediaId,
+    filename,
+    `${brand.name} brand logo — TereaCOD`,
+    `brands/${filename}`,
+    brand.logo,
+    now
+  );
+  db.prepare(`UPDATE brands SET logo_media_id = ? WHERE id = ? AND logo_media_id IS NULL`).run(
+    mediaId,
+    brand.id
+  );
+}
+
+// Category card photos — point categories.image_media_id at the media row
+// of the committed photo each category card shows on the storefront
+// (homepage "Find What You Need" cards + /collections tiles). The photo
+// URLs are the SAME committed /products/*.jpg assets the catalog uses, so
+// their media rows already exist once the product-media block below has
+// run — the UPDATE back-fills existing category rows on re-seeds too.
+const CATEGORY_IMAGE_BY_SLUG = Object.fromEntries(
+  STORE_CATEGORIES.filter((c) => "image" in c).map((c) => [c.slug, c.image])
+) as Record<string, string>;
+
 // Media assets for the committed /products/*.jpg placeholder photography —
 // deterministic ids keyed by filename stem so re-runs are no-ops.
 const mediaIdByUrl = new Map<string, string>();
@@ -524,6 +564,16 @@ for (const url of seedImageUrls) {
      VALUES (?, ?, 'products', 'image', 'image/jpeg', 120000, 1200, 1200, ?, 'ready', ?, ?, '{}', 'seed', ?, NULL)`
   ).run(id, filename, `${filename} — TereaCOD seed catalog photo`, `products/${filename}`, url, now);
   mediaIdByUrl.set(url, id);
+}
+
+// With the photo media rows in place, link each category's card image.
+for (const [slug, url] of Object.entries(CATEGORY_IMAGE_BY_SLUG)) {
+  const mediaId = mediaIdByUrl.get(url);
+  if (!mediaId) continue;
+  db.prepare(`UPDATE categories SET image_media_id = ? WHERE slug = ? AND image_media_id IS NULL`).run(
+    mediaId,
+    slug
+  );
 }
 
 let catalogSeeded = 0;

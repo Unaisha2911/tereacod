@@ -62,12 +62,25 @@ export function BrandCard({
       />
 
       <div className="relative flex items-start gap-2.5">
-        {brand.featured && (
-          <span
-            aria-hidden="true"
-            className="mt-[0.55rem] size-1.5 shrink-0 rounded-full"
-            style={{ backgroundColor: accent }}
-          />
+        {/* Brand logo — resolved from media_assets; wordmark fallback below. */}
+        {brand.logo ? (
+          <span className="flex h-11 w-24 shrink-0 items-center justify-center rounded-xl border border-line bg-white/80 px-2.5 shadow-[0_2px_10px_-6px_rgba(23,68,105,0.25)]">
+            <img
+              src={brand.logo}
+              alt={`${brand.name} logo`}
+              loading="lazy"
+              decoding="async"
+              className="max-h-7 w-auto max-w-full object-contain"
+            />
+          </span>
+        ) : (
+          brand.featured && (
+            <span
+              aria-hidden="true"
+              className="mt-[0.55rem] size-1.5 shrink-0 rounded-full"
+              style={{ backgroundColor: accent }}
+            />
+          )
         )}
         <div className="min-w-0">
           <h3 className="font-neon text-base font-bold uppercase tracking-[0.06em] text-foreground sm:text-lg">

@@ -116,7 +116,14 @@ export default async function BrandPage({ params }: BrandPageProps) {
             <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: accent }} />
             Stocked by TereaCOD
           </p>
-          <h1 className="max-w-3xl font-display text-h1 font-bold" style={{ color: accent }}>
+          <h1 className="flex max-w-3xl flex-wrap items-center gap-x-5 gap-y-3 font-display text-h1 font-bold" style={{ color: accent }}>
+            {brand.logo && (
+              <img
+                src={brand.logo}
+                alt={`${brand.name} logo`}
+                className="h-14 w-auto object-contain drop-shadow-[0_6px_16px_rgba(23,68,105,0.18)] sm:h-16"
+              />
+            )}
             {brand.name}
           </h1>
           <p className="max-w-2xl text-lead text-muted-foreground">{brand.tagline}</p>

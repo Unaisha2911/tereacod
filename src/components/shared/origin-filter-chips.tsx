@@ -1,6 +1,7 @@
 "use client";
 
 import { Link } from "@/components/shared/shop-link";
+import { CountryFlag } from "@/components/shared/country-flag";
 import { ORIGIN_LINES } from "@/lib/catalog-origin";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +53,7 @@ export function OriginFilterChips({
   const options = ORIGIN_LINES.map((line) => ({
     slug: line.slug,
     label: line.chipLabel,
-    flag: line.flag,
+    flagCode: line.flagCode,
     href: hrefFor(line.slug),
     count: counts?.[line.slug],
   }));
@@ -80,10 +81,11 @@ export function OriginFilterChips({
                 : "border-line text-muted-foreground hover:border-line-strong hover:text-foreground"
             )}
           >
-            {option.flag && (
-              <span aria-hidden="true" className="text-[0.9rem] leading-none">
-                {option.flag}
-              </span>
+            {option.flagCode && (
+              <CountryFlag
+                code={option.flagCode}
+                className="w-[1.1rem]"
+              />
             )}
             {option.label}
             {option.count !== undefined && (

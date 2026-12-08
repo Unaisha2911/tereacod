@@ -39,6 +39,8 @@ export interface CatalogSeedBrand {
   established: string;
   accent: string;
   featured: boolean;
+  /** Public logo path under /brands — seeded into media_assets + logo_media_id. */
+  logo?: string;
   position: number;
 }
 
@@ -93,6 +95,7 @@ export const CATALOG_SEED_BRANDS: CatalogSeedBrand[] = [
     established: "2021",
     accent: "violet",
     featured: true,
+    logo: "/brands/terea.svg",
     position: 1,
   },
   {
@@ -107,6 +110,7 @@ export const CATALOG_SEED_BRANDS: CatalogSeedBrand[] = [
     established: "2014",
     accent: "ice",
     featured: true,
+    logo: "/brands/iqos.svg",
     position: 2,
   },
 ];
