@@ -9,9 +9,9 @@ import { CatalogBrowser } from "@/components/shared/catalog-browser";
 import { toCardItems } from "@/lib/catalog-card";
 import { SeoContent } from "@/components/shared/seo-content";
 import { getBrandBySlugRepo, getCategories } from "@/server/data";
-import { brandItemCounts, listProducts } from "@/server/repos/catalog";
+import { listProducts } from "@/server/repos/catalog";
 import { ORIGIN_LINES } from "@/lib/catalog-origin";
-import { breadcrumbJsonLd, canonical, itemListJsonLd, JsonLd, siteUrl } from "@/lib/seo";
+import { breadcrumbJsonLd, canonical, itemListJsonLd, JsonLd, metaDescription, siteUrl } from "@/lib/seo";
 import type { Brand } from "@/types";
 
 interface BrandPageProps {
@@ -34,12 +34,16 @@ export async function generateMetadata({ params }: BrandPageProps): Promise<Meta
       robots: { index: false, follow: false },
     };
   }
-  // One cached COUNT query — the former path loaded the FULL published
-  // catalog (a products query + 5 hydration queries per cold render) just
-  // to count one brand's items in memory.
-  const count = (await brandItemCounts())[slug] ?? 0;
-  const title = `${brand.name} UAE — ${count} product${count === 1 ? "" : "s"} in stock`;
-  const description = `${brand.name} — ${brand.tagline}. ${brand.blurb} Authenticity-checked stock, AED pricing and UAE-wide delivery from the TereaCOD Dubai warehouse.`;
+  // The page body below reads the shelf's own server-counted total
+  // (listProducts pagination meta) — the title deliberately does NOT
+  // carry a stock count (counts churn with every audit pass), and the
+  // description is composed from the brand copy, sentence-truncated to
+  // the SERP budget (was 275+ chars with a stray double period where the
+  // tagline already ended in ".").
+  const title = `${brand.name} — Buy Online in UAE`;
+  const description = metaDescription(
+    `${brand.name} — ${brand.tagline} ${brand.blurb} Authenticity-checked stock, AED pricing, UAE-wide delivery from Dubai.`
+  );
   return {
     title,
     description,

@@ -21,7 +21,7 @@ import { canonical } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Help centre",
   description:
-    "TereaCOD help centre — ordering, delivery and payment answers, UAE age rules, safety basics, your data and the support desk for the UAE's TEREA delivery specialist.",
+    "TereaCOD help centre — ordering, delivery and payment answers, UAE age rules, safety basics and the support desk for TEREA delivery in the UAE.",
   ...canonical("/help"),
 };
 

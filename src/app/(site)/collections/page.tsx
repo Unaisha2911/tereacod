@@ -7,12 +7,12 @@ import { getCategories, getPublishedProductCount } from "@/server/data";
 import { canonical } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Shop Heat-Not-Burn Collections — IQOS ILUMA Tobacco Sticks",
+  title: "Shop Collections — TEREA & IQOS Devices",
   description:
-    "Shop TereaCOD by collection — heat-not-burn tobacco sticks and IQOS devices made for IQOS ILUMA across all seven origin lines. Authentic stock, AED pricing, UAE-wide delivery.",
+    "Shop TereaCOD by collection — TEREA heat-not-burn sticks and IQOS ILUMA devices, all origin lines, AED pricing, UAE-wide delivery, cash or card on delivery.",
   ...canonical("/collections"),
   openGraph: {
-    title: "Shop Heat-Not-Burn Collections — IQOS ILUMA Tobacco Sticks",
+    title: "Shop Collections — TEREA & IQOS Devices",
     description:
       "Shop TereaCOD by collection — heat-not-burn tobacco sticks and IQOS devices across all seven origin lines, delivered UAE-wide.",
     url: "/collections",

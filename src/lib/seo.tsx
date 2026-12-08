@@ -56,11 +56,18 @@ export function JsonLd({ data }: { data: JsonLdObject | JsonLdObject[] }) {
   );
 }
 
+/** Linked-data node ids — let Google merge the Organization, WebSite and
+ *  every Product/Offer graph into ONE entity instead of disconnected
+ *  islands (the Ahrefs "Organization schema incomplete" signal). */
+const ORGANIZATION_ID = () => siteUrl("/#organization");
+const WEBSITE_ID = () => siteUrl("/#website");
+
 /** TereaCOD as the operating organisation (footer/contact data). */
 export function organizationJsonLd(): JsonLdObject {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": ORGANIZATION_ID(),
     name: "TereaCOD",
     legalName: "TereaCOD Trading L.L.C.",
     url: siteUrl("/"),
@@ -89,9 +96,11 @@ export function websiteJsonLd(): JsonLdObject {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": WEBSITE_ID(),
     name: "TereaCOD",
     alternateName: "TereaCOD — TEREA Delivery UAE",
     url: siteUrl("/"),
+    publisher: { "@id": ORGANIZATION_ID() },
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -165,7 +174,7 @@ export function productJsonLd(item: CatalogItem, brandName?: string): JsonLdObje
       price: offerPrice,
       availability: AVAILABILITY_SCHEMA[item.availability] ?? "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
-      seller: { "@type": "Organization", name: "TereaCOD" },
+      seller: { "@id": ORGANIZATION_ID(), "@type": "Organization", name: "TereaCOD" },
       shippingDetails: {
         "@type": "OfferShippingDetails",
         shippingRate: { "@type": "MonetaryAmount", value: 25, currency: "AED" },
@@ -237,6 +246,23 @@ export function faqJsonLd(faqs: FaqEntry[]): JsonLdObject {
 }
 
 /* --------------------------- Canonical URLs --------------------------- */
+
+/**
+ * Truncates text to fit a meta description (default 158 chars — Google
+ * truncates ~160, Ahrefs flags > 160). Prefers a sentence boundary within
+ * the budget, falls back to a word boundary with an ellipsis. Applied to
+ * EVERY generated description (product, collection, brand, legal) so
+ * admin-authored copy of any length can never produce an over-length tag.
+ */
+export function metaDescription(text: string, max = 155): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const slice = clean.slice(0, max);
+  const sentenceEnd = Math.max(slice.lastIndexOf(". "), slice.lastIndexOf("! "), slice.lastIndexOf("? "));
+  if (sentenceEnd > max * 0.55) return slice.slice(0, sentenceEnd + 1);
+  const wordEnd = slice.lastIndexOf(" ");
+  return `${slice.slice(0, wordEnd > 0 ? wordEnd : max - 1).trimEnd()}…`;
+}
 
 /**
  * Standard `alternates` block for a canonical page. Sort/filter query

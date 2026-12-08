@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { canonical } from "@/lib/seo";
+import { canonical, metaDescription } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getLegalDocumentBySlug, getLegalDocuments } from "@/server/data";
 import { LegalDocumentTemplate } from "@/components/legal/legal-document-template";
@@ -9,9 +9,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     ...canonical("/legal/terms"),
     title: doc?.title ?? "Terms of Sale",
-    description:
+    description: metaDescription(
       doc?.summary ??
       "TereaCOD terms of sale for UAE orders — pricing in AED, cash or card on delivery, age-verified delivery of nicotine products, returns and liability under UAE consumer law.",
+    ),
   };
 }
 

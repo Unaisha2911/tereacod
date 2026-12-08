@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { notifyIndexNow, shelfContextPaths } from "@/server/indexnow";
 import { withApi, ok, fail, ErrorCode } from "@/server/api/guard";
 import { adminUpdateBrand, adminDeleteBrand } from "@/server/repos/catalog";
 import { logAudit } from "@/server/audit";
@@ -38,6 +39,10 @@ export const PATCH = withApi(
       ip: meta.ip,
       userAgent: meta.userAgent,
     });
+
+    await notifyIndexNow([`/brand/${result.data.slug}`, ...shelfContextPaths()]);
+
+    await notifyIndexNow(shelfContextPaths());
 
     return ok({ ok: true });
   }

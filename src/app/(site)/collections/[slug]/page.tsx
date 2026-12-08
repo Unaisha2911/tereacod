@@ -10,7 +10,7 @@ import { SeoContent } from "@/components/shared/seo-content";
 import { getBrands, getCategories, getCategoryBySlugRepo } from "@/server/data";
 import { listProducts } from "@/server/repos/catalog";
 import { ORIGIN_LINES } from "@/lib/catalog-origin";
-import { breadcrumbJsonLd, canonical, itemListJsonLd, JsonLd, siteUrl } from "@/lib/seo";
+import { breadcrumbJsonLd, canonical, itemListJsonLd, JsonLd, metaDescription, siteUrl } from "@/lib/seo";
 
 interface CollectionPageProps {
   params: Promise<{ slug: string }>;
@@ -46,8 +46,14 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
   // hydrate loaded EVERY product twice per request just to filter by slug
   // in JS and read .length).
   const shelf = await listProducts({ categorySlug: category.slug, page: 1, pageSize: 16 });
-  const title = `${category.name} UAE — Browse ${shelf.total} products`;
-  const description = `${category.description} Shop ${shelf.total} ${category.name.toLowerCase()} delivered UAE-wide from Dubai — AED pricing, freshness-sealed stock and UAE-wide delivery from Dubai.`;
+  // SEO: stable title (no stock count — counts churn with every audit
+  // pass) and a description composed from the admin-authored category
+  // copy, sentence-truncated to the SERP budget (was 240+ chars and
+  // duplicated the "UAE-wide delivery from Dubai" phrase).
+  const title = `${category.name} — Buy Online in UAE`;
+  const description = metaDescription(
+    `${category.description} AED pricing, cash or card on delivery, UAE-wide delivery from Dubai.`
+  );
   return {
     title,
     description,

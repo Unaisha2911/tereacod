@@ -83,7 +83,10 @@ export async function generateMetadata({ params, searchParams }: OriginPageProps
   });
   // Combined views keep the line's canonical meta (the URL canonicals to
   // the clean /origin/<slug>) with the facet count reflected in the title.
-  const title = `${line.metaTitle.split("|")[0].trim()} — ${shelf.total} ${shelf.total === 1 ? "product" : "products"}`;
+  // Title = the line's own meta title (≤ 48 chars core); the root template
+  // appends "| TereaCOD". The shelf count is deliberately NOT in the title —
+  // stock changes would rewrite every origin title on every audit pass.
+  const title = line.metaTitle;
   const description = line.metaDescription;
   return {
     title,
@@ -333,6 +336,8 @@ export default async function OriginPage({ params, searchParams }: OriginPagePro
           initialItems={toCardItems(items, { activeOriginSlug: slug })}
           total={shelf.total}
           query={{ origin: slug, collection, brand: brandSlug, q: trimmedQ }}
+          showSearch
+          searchPlaceholder={`Search ${line.chipLabel} sticks…`}
           emptyTitle={`No TEREA ${line.chipLabel} sticks listed yet`}
           emptyBody={
             isCombined

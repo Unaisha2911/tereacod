@@ -22,6 +22,8 @@
     "db:seed:reset": "bun scripts/seed.ts --reset",
     "db:seed:export": "bun scripts/export-d1-seed.ts",
     "db:seed:remote": "bunx wrangler d1 execute DB --remote --file scripts/seed-d1.sql",
+    "indexnow:submit": "NODE_ENV=production bun scripts/indexnow-submit.ts",
+    "legal:sync:remote": "bun scripts/legal-copy-sync.ts --remote",
     "db:seed:kv:remote": "bun scripts/kv-remote.ts --remote",
     "db:ratings:table": "bun scripts/ratings-table.ts",
     "db:ratings:table:remote": "bun scripts/ratings-table.ts && bunx wrangler d1 execute DB --remote --file scripts/ratings-table.sql",

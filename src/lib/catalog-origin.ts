@@ -55,7 +55,7 @@ export const ORIGIN_LINES: readonly OriginLine[] = [
     cardBlurb: "Smooth toasted tobaccos and balanced Amber lines sourced from Uzbekistan.",
     intro:
       "TEREA sticks sourced from Uzbekistan — smooth toasted tobaccos, balanced Amber lines and the dependable everyday range, delivered anywhere in the UAE with cash or card on delivery.",
-    metaTitle: "TEREA Uzbekistan Sticks UAE — Delivery + Cash on Delivery | TereaCOD",
+    metaTitle: "TEREA Uzbekistan Sticks — UAE Delivery",
     metaDescription:
       "Buy TEREA Uzbekistan origin sticks in the UAE — smooth toasted tobacco and Amber lines. Same-day dispatch from Dubai, cash or card on delivery.",
     keywords: [
@@ -92,7 +92,7 @@ export const ORIGIN_LINES: readonly OriginLine[] = [
     cardBlurb: "Rich, deep toasted-tobacco editions sourced from Tajikistan.",
     intro:
       "TEREA sticks sourced from Tajikistan — rich, deep toasted-tobacco editions with a fuller draw, delivered UAE-wide from Dubai with cash or card on delivery.",
-    metaTitle: "TEREA Tajikistan Sticks UAE — Delivery + Cash on Delivery | TereaCOD",
+    metaTitle: "TEREA Tajikistan Sticks — UAE Delivery",
     metaDescription:
       "Shop TEREA Tajikistan origin sticks in the UAE — rich toasted tobacco editions. AED pricing, same-day dispatch from Dubai, cash or card on delivery.",
     keywords: [
@@ -129,7 +129,7 @@ export const ORIGIN_LINES: readonly OriginLine[] = [
     cardBlurb: "Crisp menthol and cooling editions sourced from Kyrgyzstan.",
     intro:
       "TEREA sticks sourced from Kyrgyzstan — crisp menthol and cooling editions with a clean, frosty draw, delivered UAE-wide with cash or card on delivery.",
-    metaTitle: "TEREA Kyrgyzstan Sticks UAE — Delivery + Cash on Delivery | TereaCOD",
+    metaTitle: "TEREA Kyrgyzstan Sticks — UAE Delivery",
     metaDescription:
       "Buy TEREA Kyrgyzstan origin sticks in the UAE — crisp menthol and cooling editions. Same-day dispatch from Dubai, cash or card on delivery.",
     keywords: [
@@ -166,9 +166,9 @@ export const ORIGIN_LINES: readonly OriginLine[] = [
     cardBlurb: "Dimension Series rarities, Golden Edition and tropical Pearl editions.",
     intro:
       "TEREA sticks sourced from Indonesia — Dimension Series rarities like Yugen and Apprecity, Golden Edition, Oasis Pearl and Sun Pearl, all delivered across the UAE with cash or card on delivery.",
-    metaTitle: "TEREA Indonesia Sticks UAE — Delivery + Cash on Delivery | TereaCOD",
+    metaTitle: "TEREA Indonesia Sticks — UAE Delivery",
     metaDescription:
-      "Buy TEREA Indonesia origin sticks in the UAE — Yugen, Apprecity, Golden Edition, Oasis Pearl and more. AED 48 a pack, same-day dispatch from Dubai, cash or card on delivery.",
+      "Buy TEREA Indonesia origin sticks in the UAE — Yugen, Apprecity, Golden Edition, Oasis Pearl and more. AED pricing, same-day dispatch, cash on delivery.",
     keywords: [
       "terea indonesia uae",
       "terea indonesia delivery dubai",
@@ -203,7 +203,7 @@ export const ORIGIN_LINES: readonly OriginLine[] = [
     cardBlurb: "The widest flavour spread — Waves, Pearls and classics via Swiss duty-free.",
     intro:
       "TEREA sticks sourced through Swiss duty-free channels — the widest flavour spread in one place, from smooth Amber and Yellow toasted tobaccos to Wave menthols and click-capsule Pearl editions, delivered anywhere in the UAE.",
-    metaTitle: "TEREA Switzerland Duty Free Sticks UAE — Delivery | TereaCOD",
+    metaTitle: "TEREA Swiss Duty Free Sticks — UAE Delivery",
     metaDescription:
       "Shop TEREA Switzerland (Duty Free) sticks in the UAE — Amber, Purple Wave, Twilight Pearl and more. Cash or card on delivery, UAE-wide from Dubai.",
     keywords: [
@@ -240,9 +240,9 @@ export const ORIGIN_LINES: readonly OriginLine[] = [
     cardBlurb: "The menthol benchmark — Black Menthol, Purple Menthol and the Regular family.",
     intro:
       "TEREA sticks sourced from Japan — the menthol benchmark: Black Menthol, Purple Menthol, the Regular family and Japan-only Pearl editions, delivered UAE-wide with cash or card on delivery.",
-    metaTitle: "TEREA Japan Sticks UAE — Japan Line Delivery | TereaCOD",
+    metaTitle: "TEREA Japan Sticks — UAE Delivery",
     metaDescription:
-      "Shop TEREA Japan origin sticks in the UAE — Black Menthol, Purple Menthol, Rich Regular, Smooth Regular and more. AED 50 a pack, UAE-wide delivery, cash or card on delivery.",
+      "Shop TEREA Japan origin sticks in the UAE — Black Menthol, Purple Menthol, Rich Regular and more. AED 50 a pack, UAE-wide delivery, cash on delivery.",
     keywords: [
       "terea japan uae",
       "terea japan delivery dubai",
@@ -277,7 +277,7 @@ export const ORIGIN_LINES: readonly OriginLine[] = [
     cardBlurb: "European-market classics with a refined, balanced draw.",
     intro:
       "TEREA sticks sourced from Italy — European-market classics with a refined, balanced draw, delivered across the UAE with cash or card on delivery.",
-    metaTitle: "TEREA Italy Sticks UAE — Italy Line Delivery | TereaCOD",
+    metaTitle: "TEREA Italy Sticks — UAE Delivery",
     metaDescription:
       "Buy TEREA Italy origin sticks in the UAE — refined European-market classics. AED pricing, same-day dispatch from Dubai, cash or card on delivery.",
     keywords: [

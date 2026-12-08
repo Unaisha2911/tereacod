@@ -3,18 +3,25 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ImageOff, ZoomIn } from "lucide-react";
+import { ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useImageRetry } from "@/hooks/use-image-retry";
 
 /**
  * ItemGallery — product image gallery with thumbnails and an
  * accessible zoom dialog (Radix provides focus management; the
- * dialog image is labelled and closable via keyboard).
+ * dialog image is labelled and closable via keyboard). The dedicated
+ * "Zoom" pill button was removed for a cleaner mobile layout — tapping
+ * the photo itself still opens the full-size dialog.
  *
  * `highlightImage` — per-variant photo (colour/origin). When set it is
  * promoted to the front of the list so the main image and thumbnails
  * follow the visitor's selection; clearing it restores the catalog order.
+ *
+ * `bottomLeft` / `bottomRight` — overlay slots pinned over the main
+ * photo (e.g. the product page's availability badge and origin chip).
+ * They are rendered OUTSIDE the Dialog trigger so interactive overlays
+ * (links) stay valid HTML — no interactive element nests inside a button.
  *
  * Every slot renders through RetryableImage: transient load failures
  * (Worker CPU/memory bursts surface as error 1102 on the media route,
@@ -25,11 +32,17 @@ export function ItemGallery({
   images,
   name,
   highlightImage,
+  bottomLeft,
+  bottomRight,
 }: {
   images: string[];
   name: string;
   /** Selected variant's photo, when the product defines one. */
   highlightImage?: string;
+  /** Overlay pinned to the main photo's bottom-left corner (e.g. status). */
+  bottomLeft?: React.ReactNode;
+  /** Overlay pinned to the main photo's bottom-right corner (e.g. origin). */
+  bottomRight?: React.ReactNode;
 }) {
   const [active, setActive] = useState(0);
   const [failed, setFailed] = useState<Record<number, boolean>>({});
@@ -57,7 +70,8 @@ export function ItemGallery({
 
   return (
     <div className="space-y-3">
-      <Dialog.Root>
+      <div className="relative">
+        <Dialog.Root>
         <Dialog.Trigger asChild>
           <button
             type="button"
@@ -79,10 +93,6 @@ export function ItemGallery({
                 <span className="text-meta uppercase tracking-[0.16em]">Image unavailable</span>
               </span>
             )}
-            <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-2 text-[0.72rem] font-medium text-foreground shadow-[0_4px_14px_-6px_rgba(30,107,163,0.35)] backdrop-blur-md transition-colors group-hover:bg-white" aria-hidden="true">
-              <ZoomIn className="size-3.5" />
-              Zoom
-            </span>
           </button>
         </Dialog.Trigger>
         <Dialog.Portal>
@@ -107,9 +117,21 @@ export function ItemGallery({
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-
+      {/* Corner overlays — siblings of the Dialog (never nested inside
+          the trigger button): bottom-left = availability, bottom-right =
+          the linked origin chip. The non-interactive holder passes clicks
+          through to the zoom trigger beneath. */}
+      {bottomLeft && (
+        <div className="pointer-events-none absolute bottom-3 left-3 z-10">
+          {bottomLeft}
+        </div>
+      )}
+      {bottomRight && (
+        <div className="absolute bottom-3 right-3 z-10">{bottomRight}</div>
+      )}
+      </div>
       {safeImages.length > 1 && (
-        <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-1">
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:gap-3">
           {safeImages.map((img, i) => (
             <button
               key={`${img}-${i}`}
@@ -118,7 +140,7 @@ export function ItemGallery({
               aria-label={`View image ${i + 1} of ${safeImages.length}`}
               onClick={() => setActive(i)}
               className={cn(
-                "relative aspect-square w-20 shrink-0 overflow-hidden rounded-xl border transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-glow/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                "relative aspect-square w-16 shrink-0 overflow-hidden rounded-xl border transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-glow/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-20",
                 i === active ? "border-violet-glow/70 ring-2 ring-violet-glow/30" : "border-line opacity-70 hover:opacity-100"
               )}
             >

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { withApi, ok, fail, created, ErrorCode } from "@/server/api/guard";
 import { adminListProducts, adminCreateProduct } from "@/server/repos/catalog";
+import { notifyIndexNow, shelfContextPaths } from "@/server/indexnow";
 import { logAudit } from "@/server/audit";
 
 /**
@@ -65,6 +66,10 @@ export const POST = withApi(
       ip: meta.ip,
       userAgent: meta.userAgent,
     });
+
+    // Draft products are not yet indexed — announce the shelf pages whose
+    // counters/new-arrival strips reference the catalog.
+    await notifyIndexNow(shelfContextPaths());
 
     return created({ id: result.data.id, slug: result.data.slug });
   }

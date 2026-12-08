@@ -8,12 +8,12 @@ import { getSettings, getPublishedProductCount } from "@/server/data";
 import { canonical } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Our Story — About the UAE's TEREA Delivery Specialist",
+  title: "About TereaCOD — UAE TEREA Delivery Specialist",
   description:
-    "TereaCOD is the UAE's TEREA delivery specialist: authentic IQOS TEREA heated tobacco sticks curated, authenticity-checked and delivered UAE-wide from Dubai. Cash or card on delivery, transparent AED pricing, WhatsApp ordering and age-verified delivery — buy TEREA online in the UAE with confidence.",
+    "TereaCOD is the UAE's TEREA delivery specialist — authentic IQOS TEREA sticks, UAE-wide delivery from Dubai, cash or card on delivery, age-verified.",
   ...canonical("/about"),
   openGraph: {
-    title: "Our Story — About the UAE's TEREA Delivery Specialist",
+    title: "About TereaCOD — UAE TEREA Delivery Specialist",
     description:
       "TereaCOD is the UAE's TEREA delivery specialist: authentic IQOS TEREA heated tobacco sticks curated, authenticity-checked and delivered UAE-wide from Dubai — cash or card on delivery.",
     url: "/about",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Our Story — About the UAE's TEREA Delivery Specialist",
+    title: "About TereaCOD — UAE TEREA Delivery Specialist",
     images: ["/og-image.jpg"],
   },
 };

@@ -1549,7 +1549,7 @@ export async function adminCreateProduct(input: AdminCreateProductInput): Promis
  * replace-all for images/specs/documents, UPDATE-only for variants.
  * Optimistic concurrency via expectedVersion; FTS is reindexed in-batch.
  */
-export async function adminUpdateProduct(id: string, patch: AdminProductPatch): Promise<AdminResult<{ version: number }>> {
+export async function adminUpdateProduct(id: string, patch: AdminProductPatch): Promise<AdminResult<{ version: number; slug: string }>> {
   const db = await getDb();
 
   const row = await db.get<AdminProductListRow & {
@@ -1921,7 +1921,9 @@ export async function adminUpdateProduct(id: string, patch: AdminProductPatch): 
   }
 
   invalidateCache("catalog:");
-  return { ok: true, data: { version: fresh?.version ?? row.version + 1 } };
+  // slug travels back so the route can announce the changed URL to
+  // IndexNow (see src/server/indexnow.ts).
+  return { ok: true, data: { version: fresh?.version ?? row.version + 1, slug: row.slug } };
 }
 
 /* ------------------------------ delete product ---------------------------- */
@@ -2022,9 +2024,9 @@ export async function adminCreateBrand(input: AdminBrandInput): Promise<AdminRes
 export async function adminUpdateBrand(
   id: string,
   patch: Partial<Pick<Brand, "name" | "tagline" | "blurb" | "description" | "origin" | "established" | "accent" | "featured">>
-): Promise<AdminResult<{ id: string }>> {
+): Promise<AdminResult<{ id: string; slug: string }>> {
   const db = await getDb();
-  const row = await db.get<{ id: string; name: string }>(`SELECT id, name FROM brands WHERE id = ?`, [id]);
+  const row = await db.get<{ id: string; name: string; slug: string }>(`SELECT id, name, slug FROM brands WHERE id = ?`, [id]);
   if (!row) return failure("not_found", "No brand found.");
 
   if (patch.name !== undefined && patch.name !== row.name) {
@@ -2049,7 +2051,7 @@ export async function adminUpdateBrand(
 
   await db.run(`UPDATE brands SET ${sets.join(", ")} WHERE id = ?`, [...params, row.id]);
   invalidateCache("catalog:");
-  return { ok: true, data: { id: row.id } };
+  return { ok: true, data: { id: row.id, slug: row.slug } };
 }
 
 export async function adminDeleteBrand(id: string): Promise<AdminResult<{ id: string }>> {
@@ -2116,9 +2118,9 @@ export async function adminCreateCategory(input: AdminCategoryInput): Promise<Ad
 export async function adminUpdateCategory(
   id: string,
   patch: Partial<Pick<CatalogCategory, "name" | "description" | "accent" | "featured"> & { longDescription?: string | null }>
-): Promise<AdminResult<{ id: string }>> {
+): Promise<AdminResult<{ id: string; slug: string }>> {
   const db = await getDb();
-  const row = await db.get<{ id: string }>(`SELECT id FROM categories WHERE id = ?`, [id]);
+  const row = await db.get<{ id: string; slug: string }>(`SELECT id, slug FROM categories WHERE id = ?`, [id]);
   if (!row) return failure("not_found", "No category found.");
 
   const sets: string[] = [`updated_at = ?`];
@@ -2135,7 +2137,7 @@ export async function adminUpdateCategory(
 
   await db.run(`UPDATE categories SET ${sets.join(", ")} WHERE id = ?`, [...params, row.id]);
   invalidateCache("catalog:");
-  return { ok: true, data: { id: row.id } };
+  return { ok: true, data: { id: row.id, slug: row.slug } };
 }
 
 export async function adminDeleteCategory(id: string): Promise<AdminResult<{ id: string }>> {

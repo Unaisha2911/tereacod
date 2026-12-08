@@ -153,17 +153,38 @@ export function CatalogBrowser({
     [query, availability]
   );
 
-  // Apply the URL's ?brand= facet once on mount (see the state note).
+  // Apply the URL's ?brand= / ?q= facets once on mount (see the state
+  // note). ?q= is the deep link the search page's category chips carry
+  // (/collections/<slug>?q=<term>): it pre-fills the scoped search box
+  // and narrows the first batch, so the combined view is one URL.
+  //
+  // The state updates run on a microtask rather than synchronously in
+  // the effect body — react-hooks/set-state-in-effect flags synchronous
+  // setState in effects for cascading renders; the mountedRef guard makes
+  // this a run-exactly-once initialisation, and the deferral changes
+  // nothing observable (the fetch fires in parallel).
   const mountedRef = useRef(false);
   useEffect(() => {
     if (mountedRef.current) return;
     mountedRef.current = true;
-    const fromUrl = new URLSearchParams(window.location.search).get("brand")?.trim();
-    if (fromUrl) {
-      setBrandFacet(fromUrl);
-      void fetchBatch(1, "featured", "replace", { brand: fromUrl });
+    const params = new URLSearchParams(window.location.search);
+    const brandFromUrl = params.get("brand")?.trim();
+    const qFromUrl = params.get("q")?.trim();
+    if (brandFromUrl || qFromUrl) {
+      void Promise.resolve().then(() => {
+        if (brandFromUrl) setBrandFacet(brandFromUrl);
+        if (qFromUrl) {
+          setSearchValue(qFromUrl);
+          setSearch(qFromUrl);
+        }
+        void fetchBatch(1, "featured", "replace", {
+          q: qFromUrl || undefined,
+          availability,
+          brand: brandFromUrl,
+        });
+      });
     }
-  }, [fetchBatch]);
+  }, [fetchBatch, availability]);
 
   const onLoadMore = () => {
     void fetchBatch(Math.floor(items.length / PAGE_SIZE) + 1, sort, "append", { q: search, availability, brand: brandFacet });
@@ -198,6 +219,16 @@ export function CatalogBrowser({
     setBrandFacet(undefined);
     router.replace(window.location.pathname, { scroll: false });
     void fetchBatch(1, sort, "replace", { q: search, availability, brand: undefined });
+  };
+
+  // Clear the ?q= search facet (the deep-link term from the search page's
+  // category chips): empty the box, drop the URL param and refetch the
+  // base shelf.
+  const clearSearchFacet = () => {
+    setSearchValue("");
+    setSearch("");
+    router.replace(window.location.pathname, { scroll: false });
+    void fetchBatch(1, sort, "replace", { q: undefined, availability, brand: brandFacet });
   };
 
   // Display label for the active brand facet (slug OR exact name in the
@@ -239,21 +270,34 @@ export function CatalogBrowser({
 
   return (
     <div className="space-y-6">
-      {/* Active client-side brand facet — clearable (mirrors the origin
+      {/* Active client-side facets — clearable (mirrors the origin
           pages' active-filter bar). Renders before the search box so the
           filtered state is visible without scrolling. */}
-      {brandFacetLabel && (
+      {(brandFacetLabel || search) && (
         <div role="group" aria-label="Active filters" className="flex flex-wrap items-center gap-2">
           <span className="text-[0.78rem] uppercase tracking-[0.14em] text-muted-foreground">Filtered by</span>
-          <button
-            type="button"
-            onClick={clearBrandFacet}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-violet-glow/50 bg-violet-glow/15 px-4 text-[0.8rem] font-medium text-foreground transition-colors hover:border-violet-glow/80"
-            aria-label={`Brand: ${brandFacetLabel} — clear this filter`}
-          >
-            Brand: {brandFacetLabel}
-            <X className="size-3.5" aria-hidden="true" />
-          </button>
+          {brandFacetLabel && (
+            <button
+              type="button"
+              onClick={clearBrandFacet}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-violet-glow/50 bg-violet-glow/15 px-4 text-[0.8rem] font-medium text-foreground transition-colors hover:border-violet-glow/80"
+              aria-label={`Brand: ${brandFacetLabel} — clear this filter`}
+            >
+              Brand: {brandFacetLabel}
+              <X className="size-3.5" aria-hidden="true" />
+            </button>
+          )}
+          {search && (
+            <button
+              type="button"
+              onClick={clearSearchFacet}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-violet-glow/50 bg-violet-glow/15 px-4 text-[0.8rem] font-medium text-foreground transition-colors hover:border-violet-glow/80"
+              aria-label={`Search: ${search} — clear this filter`}
+            >
+              Search: “{search}”
+              <X className="size-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
       )}
 

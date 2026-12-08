@@ -36,7 +36,7 @@ export function FlavourSection({ FLAVOURS }: { FLAVOURS: FlavourFamily[] }) {
                 id="flavours-heading"
                 className="mt-4 text-h2-neon font-neon font-bold uppercase text-foreground"
               >
-                Explore <span className="text-violet">Flavors</span>
+                Explore <span className="text-violet">Flavours</span>
               </h2>
               <p className="mt-4 max-w-sm text-[0.95rem] leading-relaxed text-muted-foreground">
                 Find your perfect taste — toasted tobaccos, cooling menthols
@@ -46,7 +46,7 @@ export function FlavourSection({ FLAVOURS }: { FLAVOURS: FlavourFamily[] }) {
                 href="/discover"
                 className="group mt-7 inline-flex items-center gap-2 rounded-full bg-[var(--violet)] px-6 py-3 text-sm font-semibold uppercase tracking-[0.08em] text-white transition-transform hover:-translate-y-0.5 hover:bg-[var(--violet-soft)]"
               >
-                View All Flavors
+                View all flavours
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
             </div>

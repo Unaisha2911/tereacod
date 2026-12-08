@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { withApi, ok, fail, ErrorCode } from "@/server/api/guard";
 import { adminGetProduct, adminUpdateProduct, adminDeleteProduct } from "@/server/repos/catalog";
+import { notifyIndexNow, shelfContextPaths } from "@/server/indexnow";
 import type { AdminProductPatch } from "@/types";
 import { aedToFils } from "@/server/money";
 import { logAudit } from "@/server/audit";
@@ -223,6 +224,11 @@ export const PATCH = withApi(
       userAgent: meta.userAgent,
     });
 
+    // Announce the changed URL to IndexNow (plus the shelf pages whose
+    // counters derive from the catalog). Awaits are bounded by the 5s
+    // ping timeout — a failed ping never blocks the mutation response.
+    await notifyIndexNow([`/products/${result.data.slug}`, ...shelfContextPaths()]);
+
     return ok({ version: result.data.version });
   }
 );
@@ -253,6 +259,8 @@ export const DELETE = withApi(
       ip: meta.ip,
       userAgent: meta.userAgent,
     });
+
+    await notifyIndexNow(shelfContextPaths());
 
     return ok({ ok: true });
   }

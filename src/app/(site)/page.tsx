@@ -28,9 +28,13 @@ import { toCardItems } from "@/lib/catalog-card";
 import { canonical, itemListJsonLd, JsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "TEREA Delivery UAE | Buy TEREA Sticks Online — Cash & Card on Delivery",
+  // `absolute` — the homepage sets its full title itself (85 chars with the
+  // template suffix was Ahrefs-flagged; 56 with the brand kept inline).
+  title: {
+    absolute: "TEREA Delivery UAE — Buy TEREA Sticks Online | TereaCOD",
+  },
   description:
-    "Order TEREA sticks online in the UAE from TereaCOD — TEREA delivery UAE-wide with 1-hour delivery from Dubai and free delivery at AED 300+. Authentic IQOS TEREA heated tobacco sticks across every origin line — Uzbekistan, Tajikistan, Kyrgyzstan, Indonesia, Switzerland (Duty Free), Japan and Italy — priced in AED and paid by cash or card on delivery.",
+    "Order authentic TEREA sticks for IQOS ILUMA online in the UAE — 1-hour delivery from Dubai, UAE-wide shipping, AED pricing, cash or card on delivery.",
   ...canonical("/"),
   openGraph: {
     title: "TEREA Delivery UAE — Buy TEREA Sticks Online | TereaCOD",

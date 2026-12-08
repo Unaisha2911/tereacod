@@ -31,9 +31,14 @@ import type { CatalogItem } from "@/types";
  * delta updates the displayed price immediately. `belowPrice` receives the
  * server-rendered rows that belong under the price.
  *
- * The badge row (availability + origin chip + nicotine + save) also lives
- * HERE: the origin chip must follow the selected Origin pill, and selection
- * state is owned by this component — server children cannot react to it.
+ * MOBILE LAYOUT (per owner feedback): the availability badge and the
+ * origin chip are pinned OVER the product photo (bottom-left /
+ * bottom-right corners — the old Zoom button's spot) instead of a badge
+ * row under the price, and the save-for-later control sits directly below
+ * the Add-to-cart / Buy-now row. Together with tightened spacing this
+ * keeps the variant pills within one short scroll of the photo, so
+ * picking an origin/flavour and checking its image no longer means
+ * scrolling up and down the page.
  */
 export function ProductDetailShell({
   item,
@@ -98,14 +103,28 @@ export function ProductDetailShell({
   };
 
   return (
-    <div className="grid gap-10 pt-8 lg:grid-cols-2">
-      {/* Gallery */}
+    <div className="grid gap-6 pt-6 sm:gap-8 lg:grid-cols-2 lg:gap-10 lg:pt-8">
+      {/* Gallery — the availability badge (bottom-left) and the selection-
+          reactive origin chip (bottom-right, the old Zoom button's spot)
+          are pinned OVER the main photo; the Zoom pill itself is gone. */}
       <div>
-        <ItemGallery images={item.images} name={item.name} highlightImage={highlightImage ?? undefined} />
+        <ItemGallery
+          images={item.images}
+          name={item.name}
+          highlightImage={highlightImage ?? undefined}
+          bottomLeft={
+            <span className="inline-flex rounded-full bg-white/90 p-0.5 shadow-[0_4px_14px_-6px_rgba(30,107,163,0.35)] backdrop-blur-md">
+              <AvailabilityBadge availability={item.availability} />
+            </span>
+          }
+          bottomRight={
+            <SelectedOriginChip data={originChip} selectedVariantId={selection.origin} overlay />
+          }
+        />
       </div>
 
       {/* Info column — server content, reactive price, then ordering island. */}
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4 sm:gap-5">
         {children}
 
         {/* Price — follows the selected options (colour + origin deltas
@@ -127,22 +146,20 @@ export function ProductDetailShell({
         </div>
         {belowPrice}
 
-        {/* Badge row — availability, the SELECTION-REACTIVE origin chip
-            (flips flag/label/link when an Origin pill is pressed), the
-            nicotine tag and the save control. Rendered by the shell (not
-            server children) because it tracks selection state. */}
-        <div className="flex flex-wrap items-center gap-2">
-          <AvailabilityBadge availability={item.availability} />
-          <SelectedOriginChip data={originChip} selectedVariantId={selection.origin} />
-          {item.nicotineStrength && (
-            <span className="inline-flex items-center rounded-full border border-line px-2.5 py-1 text-[0.72rem] font-medium tracking-wide text-muted-foreground">
-              {item.nicotineStrength}
-            </span>
-          )}
-          <ProductSaveButton itemId={item.id} name={item.name} />
-        </div>
-
-        <ProductOrderActions item={item} selection={selection} onSelectionChange={handleSelectionChange} />
+        {/* Ordering island — the save-for-later control renders directly
+            below the Add-to-cart / Buy-now row (moved off the old under-
+            price badge row, which no longer exists). The shell still owns
+            it so the saved-items store stays shared with every card. */}
+        <ProductOrderActions
+          item={item}
+          selection={selection}
+          onSelectionChange={handleSelectionChange}
+          belowButtons={
+            <div className="flex justify-center sm:justify-start">
+              <ProductSaveButton itemId={item.id} name={item.name} />
+            </div>
+          }
+        />
       </div>
     </div>
   );

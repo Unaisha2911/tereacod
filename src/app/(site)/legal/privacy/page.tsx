@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { canonical } from "@/lib/seo";
+import { canonical, metaDescription } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getLegalDocumentBySlug, getLegalDocuments } from "@/server/data";
 import { LegalDocumentTemplate } from "@/components/legal/legal-document-template";
@@ -9,9 +9,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     ...canonical("/legal/privacy"),
     title: doc?.title ?? "Privacy Notice",
-    description:
+    description: metaDescription(
       doc?.summary ??
       "How TereaCOD collects, uses, stores and protects customer personal data for UAE orders — account details, delivery addresses, age verification records and your privacy rights under UAE law.",
+    ),
   };
 }
 

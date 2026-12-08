@@ -10,6 +10,7 @@ import { ErrorState } from "@/components/shared/error-state";
 import { LoadingIndicator } from "@/components/shared/loading-indicator";
 import { LoadMoreGrid } from "@/components/shared/load-more-grid";
 import { OriginFilterChips } from "@/components/shared/origin-filter-chips";
+import { CategoryFilterChips } from "@/components/shared/category-filter-chips";
 import { catalogService } from "@/services/catalog";
 import { originCountsFor } from "@/lib/catalog-origin";
 import { cn } from "@/lib/utils";
@@ -217,7 +218,7 @@ export function SearchView({ initialCategories = [] }: { initialCategories?: Cat
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Search devices, liquids, accessories…"
+            placeholder="Search sticks, flavours, accessories…"
             aria-label="Search the catalog"
             role="combobox"
             aria-expanded={suggestionsVisible}
@@ -268,25 +269,34 @@ export function SearchView({ initialCategories = [] }: { initialCategories?: Cat
         )}
       </div>
 
+      {/* Shared filter rows — the SAME stack every other catalog page
+          renders (discover / collections / brand / origin): the search
+          box, then the category (collection) chips, then the origin-line
+          chips. Both rows carry the active query along (?q=…), so picking
+          a category or origin keeps the search context on the landing
+          page — collections apply ?q= client-side (CatalogBrowser),
+          origin pages accept it natively. This closes the gap where a
+          flavour tap on the homepage landed here with a bare search box. */}
+      <CategoryFilterChips
+        categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
+        context={{ q: committedQ || undefined }}
+        className="mt-5"
+        ariaLabel="Narrow the catalog by collection"
+      />
+      <OriginFilterChips
+        className="mt-3"
+        ariaLabel="Shop by origin line"
+        counts={originCounts}
+        context={{ q: committedQ || undefined }}
+      />
+
       {!hasQuery ? (
         <div className="mt-10 flex flex-col items-center gap-5 rounded-3xl border border-dashed border-line-strong bg-foreground/[0.02] px-6 py-14 text-center">
           <h2 className="font-display text-lg font-semibold text-foreground">Search the TereaCOD catalog</h2>
           <p className="max-w-md text-sm text-muted-foreground">
-            Look up any device, liquid or accessory. Results update as you type, and every result links to the full
-            product listing.
+            Look up any stick, flavour or accessory. Results update as you type, and every result links to the full
+            product listing. Or start from a collection or origin line above.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="text-meta uppercase tracking-[0.14em] text-muted-foreground">Popular collections</span>
-            {categories.map((c) => (
-              <Link
-                key={c.id}
-                href={`/collections/${c.slug}`}
-                className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-[0.8rem] font-medium text-muted-foreground transition-colors hover:border-line-strong hover:text-foreground"
-              >
-                {c.name}
-              </Link>
-            ))}
-          </div>
         </div>
       ) : (
         <div className="pt-10">
@@ -297,17 +307,6 @@ export function SearchView({ initialCategories = [] }: { initialCategories?: Cat
                 ? `${results.total} ${results.total === 1 ? "result" : "results"} for “${committedQ}”`
                 : ""}
           </p>
-
-          {/* Origin facet — links to the line's dedicated page with the
-              query carried along (search × origin combined view). */}
-          {results.status === "ready" && results.items.length > 0 && (
-            <OriginFilterChips
-              className="mb-8"
-              ariaLabel="Shop search results by origin line"
-              counts={originCounts}
-              context={{ q: committedQ }}
-            />
-          )}
 
           {initialLoading ? (
             <LoadingIndicator label="Searching the catalog" className="py-16" />

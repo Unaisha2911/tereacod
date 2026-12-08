@@ -8,7 +8,7 @@ import { listProducts } from "@/server/repos/catalog";
 export const metadata: Metadata = {
   title: "Browse All Heat-Not-Burn Sticks — Full Catalog",
   description:
-    "Browse the full TereaCOD range — heat-not-burn tobacco sticks made for IQOS ILUMA across all seven origin lines: Uzbekistan, Tajikistan, Kyrgyzstan, Indonesia, Switzerland (Duty Free), Japan and Italy. Filter by collection or origin, load more and check out with cash on delivery.",
+    "Browse the full TEREA range for IQOS ILUMA — every origin line from Japan to Switzerland duty-free, AED pricing, UAE-wide delivery, cash or card on delivery.",
   keywords: [
     "terea delivery uae",
     "terea cash on delivery",

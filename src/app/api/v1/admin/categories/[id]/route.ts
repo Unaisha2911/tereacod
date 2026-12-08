@@ -2,6 +2,7 @@ import { z } from "zod";
 import { withApi, ok, fail, ErrorCode } from "@/server/api/guard";
 import { adminUpdateCategory, adminDeleteCategory } from "@/server/repos/catalog";
 import { logAudit } from "@/server/audit";
+import { notifyIndexNow, shelfContextPaths } from "@/server/indexnow";
 
 const patchSchema = z.object({
   name: z.string().trim().min(1).max(80).optional(),
@@ -36,6 +37,8 @@ export const PATCH = withApi(
       userAgent: meta.userAgent,
     });
 
+    await notifyIndexNow([`/collections/${result.data.slug}`, ...shelfContextPaths()]);
+
     return ok({ ok: true });
   }
 );
@@ -62,6 +65,8 @@ export const DELETE = withApi(
       ip: meta.ip,
       userAgent: meta.userAgent,
     });
+
+    await notifyIndexNow(shelfContextPaths());
 
     return ok({ ok: true });
   }

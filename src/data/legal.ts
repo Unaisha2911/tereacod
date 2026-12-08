@@ -13,8 +13,8 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     slug: "terms",
     title: "Terms of Sale",
     effectiveDate: "1 January 2025",
-    lastUpdated: "12 January 2025",
-    version: "v2.3",
+    lastUpdated: "9 December 2026",
+    version: "v2.4",
     summary:
       "The terms on which TereaCOD Trading L.L.C. sells to you through the TereaCOD shop: eligibility, ordering, AED pricing, UAE-wide delivery, age verification at the door, returns for faulty devices and liability.",
     sections: [
@@ -36,7 +36,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         heading: "2. Orders and acceptance",
         paragraphs: [
           "Orders are placed through the shop checkout or by WhatsApp. An order becomes a contract when we confirm it — by checkout confirmation and dispatch, or by WhatsApp confirmation from a member of the Dubai team. We may decline an order that fails age or address verification, or where a product is out of stock after confirmation.",
-          "All prices are shown and charged in UAE dirhams (AED) and include VAT where applicable. Delivery fees, if any, are shown before you confirm the order. As a prototype storefront, no payment is ever collected and no order is transmitted.",
+          "All prices are shown and charged in UAE dirhams (AED) and include VAT where applicable. Delivery fees, if any, are shown before you confirm the order. Payment is taken at the door — cash or card on delivery — and no card details are ever entered or stored online.",
         ],
       },
       {
@@ -51,7 +51,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
         id: "returns",
         heading: "4. Returns and cancellations",
         paragraphs: [
-          "Devices found to be faulty on arrival can be returned within seven days of delivery for a replacement or refund — contact support with your order reference and a photo or short video of the fault. For hygiene reasons, opened e-liquids, pods and coils can only be returned where a fault is confirmed.",
+          "Devices found to be faulty on arrival can be returned within seven days of delivery for a replacement or refund — contact support with your order reference and a photo or short video of the fault. For hygiene reasons, opened TEREA stick packs can only be returned where a fault is confirmed.",
           "Orders can be changed or cancelled until they are packed. Complaints are handled by the support desk first; unresolved issues follow the escalation route described in our Consumer Information page.",
         ],
       },
@@ -69,19 +69,19 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
     slug: "privacy",
     title: "Privacy Notice",
     effectiveDate: "1 January 2025",
-    lastUpdated: "10 January 2025",
-    version: "v1.8",
+    lastUpdated: "9 December 2026",
+    version: "v1.9",
     summary:
-      "How TereaCOD handles personal data: what this prototype stores, the purposes we use data for, and your rights under UAE Federal Decree-Law No. 45 of 2021 (PDPL).",
+      "How TereaCOD handles personal data: what the store collects, the purposes we use it for, and your rights under UAE Federal Decree-Law No. 45 of 2021 (PDPL).",
     sections: [
       {
         id: "data-we-collect",
         heading: "1. Data we collect",
         paragraphs: [
-          "In this prototype release, TereaCOD stores no personal data on a server. Your cart and saved products live in your browser's session storage, and the contact and address details you type at checkout exist only in that session — they are never transmitted or persisted.",
-          "When the production storefront goes live, this notice will describe account data, order and delivery history, support correspondence and security logs.",
+          "TereaCOD stores the details needed to fulfil your orders: your account email and password (hashed), the delivery addresses you save, your order and delivery history, and any support correspondence. Cart contents may also be kept in your browser's session storage so an unfinished cart survives a page refresh.",
+          "We never sell your data. It is shared only with the courier team delivering your order, and only to the extent needed to hand it over and verify age at the door.",
         ],
-        list: ["Cart and saved products (session storage only)", "Order details entered at checkout (not transmitted in this release)", "Support messages you send us", "Technical logs (security)"],
+        list: ["Account details (email, name, phone)", "Delivery addresses and order history", "Support messages you send us", "Technical logs (security)"],
       },
       {
         id: "purposes",

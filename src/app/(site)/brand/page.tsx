@@ -13,7 +13,7 @@ import { canonical } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "IQOS ILUMA UAE — Every Brand We Stock",
   description:
-    "IQOS ILUMA heat-not-burn tobacco sticks in the UAE — all seven sourcing lines from Uzbekistan and Switzerland (Duty Free) to Japan and Italy — authenticity-checked stock, AED pricing and UAE-wide delivery from Dubai.",
+    "IQOS ILUMA heat-not-burn sticks in the UAE — all seven sourcing lines, authenticity-checked stock, AED pricing and UAE-wide delivery from Dubai.",
   ...canonical("/brand"),
   openGraph: {
     title: "IQOS ILUMA UAE — Every Brand We Stock",

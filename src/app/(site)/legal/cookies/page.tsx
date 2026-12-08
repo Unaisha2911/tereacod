@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { canonical } from "@/lib/seo";
+import { canonical, metaDescription } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getLegalDocumentBySlug, getLegalDocuments } from "@/server/data";
 import { LegalDocumentTemplate } from "@/components/legal/legal-document-template";
@@ -9,9 +9,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     ...canonical("/legal/cookies"),
     title: doc?.title ?? "Cookie Notice",
-    description:
+    description: metaDescription(
       doc?.summary ??
       "The cookies TereaCOD uses to run the UAE storefront — session and cart cookies, analytics measurement and how to control them in your browser.",
+    ),
   };
 }
 

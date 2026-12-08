@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { notifyIndexNow, shelfContextPaths } from "@/server/indexnow";
 import { withApi, ok, fail, created, ErrorCode } from "@/server/api/guard";
 import { listCategories, adminCreateCategory } from "@/server/repos/catalog";
 import { logAudit } from "@/server/audit";
@@ -41,6 +42,8 @@ export const POST = withApi(
       ip: meta.ip,
       userAgent: meta.userAgent,
     });
+
+    await notifyIndexNow([`/collections/${result.data.slug}`, ...shelfContextPaths()]);
 
     return created({ id: result.data.id, slug: result.data.slug });
   }

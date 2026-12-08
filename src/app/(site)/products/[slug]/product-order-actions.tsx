@@ -28,12 +28,16 @@ export function ProductOrderActions({
   item,
   selection: controlledSelection,
   onSelectionChange,
+  belowButtons,
 }: {
   item: CatalogItem;
   /** Controlled selection (owned by ProductDetailShell) — enables the
    *  image-swap behaviour in the gallery. */
   selection?: VariantSelection;
   onSelectionChange?: (next: VariantSelection, changedType?: string) => void;
+  /** Rendered directly under the Add-to-cart / Buy-now row (e.g. the
+   *  product page's save-for-later control). */
+  belowButtons?: React.ReactNode;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -91,7 +95,7 @@ export function ProductOrderActions({
             onClick={addToCart}
             disabled={!canOrder}
             className={cn(
-              "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold uppercase tracking-[0.08em] text-primary-foreground transition-transform hover:-translate-y-0.5",
+              "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold uppercase tracking-[0.08em] text-primary-foreground transition-transform hover:-translate-y-0.5 sm:min-h-12",
               !canOrder && "pointer-events-none opacity-50"
             )}
           >
@@ -103,7 +107,7 @@ export function ProductOrderActions({
             onClick={buyNow}
             disabled={!canOrder}
             className={cn(
-              "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-line-strong px-6 text-sm font-semibold text-foreground transition-colors hover:border-violet-glow/50 hover:bg-foreground/[0.04]",
+              "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line-strong px-6 text-sm font-semibold text-foreground transition-colors hover:border-violet-glow/50 hover:bg-foreground/[0.04] sm:min-h-12",
               !canOrder && "pointer-events-none opacity-50"
             )}
           >
@@ -111,6 +115,9 @@ export function ProductOrderActions({
             Buy now
           </button>
         </div>
+        {/* Owner-requested placement: save-for-later sits directly below
+            the Buy now button (was: a pill in the under-price badge row). */}
+        {belowButtons}
         <div className="space-y-2.5">
           <UspStrip size="sm" />
           <p className="text-center text-[0.7rem] text-muted-foreground sm:text-left">

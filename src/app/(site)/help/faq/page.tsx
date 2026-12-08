@@ -6,9 +6,9 @@ import { FaqView } from "./faq-view";
 import { getFaqs } from "@/server/data";
 
 export const metadata: Metadata = {
-  title: "TEREA FAQ UAE — Delivery, Ordering, Payments & Age Rules",
+  title: "TEREA FAQ — UAE Delivery, Payment & Age Rules",
   description:
-    "Frequently asked questions about TereaCOD TEREA delivery in the UAE — flavours in stock, UAE-wide and same-day Dubai delivery, WhatsApp ordering, cash or card on delivery, age verification, safety and your data. Searchable and filterable by topic.",
+    "Frequently asked questions about TEREA delivery in the UAE — stock and flavours, delivery times, payment on delivery, age verification and support.",
   ...canonical("/help/faq"),
 };
 

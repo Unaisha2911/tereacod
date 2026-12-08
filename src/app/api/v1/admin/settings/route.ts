@@ -9,6 +9,7 @@ import {
   saveFeatureFlags,
 } from "@/server/repos/settings";
 import { logAudit } from "@/server/audit";
+import { notifyIndexNow } from "@/server/indexnow";
 import { SITE_SETTINGS_FALLBACK } from "@/server/api/bootstrap";
 
 export const GET = withApi({ requirePermission: "settings.write" }, async () => {
@@ -167,6 +168,8 @@ export const PATCH = withApi(
       getDeliveryConfig(),
       getFeatureFlags(),
     ]);
+    await notifyIndexNow(["/", "/about", "/contact", "/help"]);
+
     return ok({
       site: site ?? SITE_SETTINGS_FALLBACK,
       delivery: {

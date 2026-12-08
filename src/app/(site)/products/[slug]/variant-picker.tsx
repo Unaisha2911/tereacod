@@ -107,7 +107,7 @@ export function VariantPicker({
   }
 
   return (
-    <div role="group" aria-label="Product options" className="space-y-5">
+    <div role="group" aria-label="Product options" className="space-y-4">
       {groups.map((group) => {
         if (group.type === "nicotine") {
           return (
@@ -128,7 +128,7 @@ export function VariantPicker({
 
         const hasUnavailable = group.options.some((v) => !v.available);
         return (
-          <fieldset key={group.type} className="space-y-2.5">
+          <fieldset key={group.type} className="space-y-2">
             <legend className="text-[0.82rem] font-medium text-foreground">{group.label}</legend>
             <div role="group" aria-label={group.label} className="flex flex-wrap gap-2">
               {group.options.map((variant) => {
@@ -152,7 +152,7 @@ export function VariantPicker({
                     }
                     onClick={() => onChange({ ...value, [group.type]: variant.id }, group.type)}
                     className={cn(
-                      "inline-flex min-h-10 items-center gap-2.5 rounded-full border px-4 text-[0.82rem] font-medium transition-colors",
+                      "inline-flex min-h-9 items-center gap-2.5 rounded-full border px-4 text-[0.82rem] font-medium transition-colors sm:min-h-10",
                       isSelected
                         ? "border-violet-glow bg-violet-glow/15 text-foreground"
                         : "border-line text-muted-foreground hover:border-line-strong hover:text-foreground",

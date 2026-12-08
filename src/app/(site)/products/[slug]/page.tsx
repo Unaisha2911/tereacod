@@ -12,7 +12,7 @@ import { toCardItems } from "@/lib/catalog-card";
 import { originChipDataForItem, originVariantIdForSlug } from "@/lib/catalog-origin";
 import { getBrands, getCategoryBySlugRepo, getProductBySlug } from "@/server/data";
 import { getProductsBySlugs } from "@/server/repos/catalog";
-import { breadcrumbJsonLd, canonical, faqJsonLd, JsonLd, productJsonLd, siteUrl } from "@/lib/seo";
+import { breadcrumbJsonLd, canonical, faqJsonLd, JsonLd, metaDescription, productJsonLd, siteUrl } from "@/lib/seo";
 import { ProductDetailShell } from "./product-detail-shell";
 import { ProductSaveButton } from "./product-save-button";
 
@@ -89,14 +89,21 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const ogImages = item.images.length
     ? item.images.slice(0, 1).map((src) => ({ url: siteUrl(src), alt: item.name }))
     : [{ url: siteUrl("/og-image.jpg"), alt: `TereaCOD — ${item.name}` }];
+  // SEO length discipline: title = product name + buying intent (the root
+  // template appends "| TereaCOD"); description = the listing's lead
+  // paragraph, sentence-truncated to the ~160-char SERP budget so long
+  // admin copy can never produce an over-length tag (Ahrefs flagged every
+  // product page pre-fix at 250–390 chars).
+  const title = `${item.name} — Buy in UAE`;
+  const description = metaDescription(leadParagraph(item.description));
   return {
-    title: `${item.name} — ${item.tagline}`,
-    description: leadParagraph(item.description),
+    title,
+    description,
     keywords: [item.name, item.brand, `${item.name} UAE`, `${item.brand} Dubai`, "buy terea online uae", "terea delivery uae"],
     ...canonical(`/products/${item.slug}`),
     openGraph: {
-      title: `${item.name} — ${item.tagline}`,
-      description: leadParagraph(item.description),
+      title,
+      description,
       url: siteUrl(`/products/${item.slug}`),
       type: "website",
       siteName: "TereaCOD",
@@ -105,8 +112,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     },
     twitter: {
       card: "summary_large_image",
-      title: `${item.name} — ${item.tagline}`,
-      description: leadParagraph(item.description),
+      title,
+      description,
       images: ogImages.map((image) => image.url),
     },
   };
@@ -208,7 +215,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
     <div>
       <JsonLd data={structuredData} />
       <PageContainer>
-        <div className="pt-6">
+        <div className="pt-4 sm:pt-6">
           <Breadcrumbs items={crumbs} />
         </div>
 
@@ -228,30 +235,43 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
             </p>
           }
 >
-          {/* Brand chip — a real link when the brand resolves in the
-              directory; an inert label otherwise (never href="#"). */}
-            {brand ? (
-              <Link
-                href={`/brand/${brand.slug}`}
-                aria-label={`View all ${brand.name} products`}
-                className="inline-flex items-center gap-2 self-start rounded-full border border-violet-glow/40 bg-foreground/[0.03] px-3.5 py-1.5 text-label font-medium uppercase tracking-[0.22em] text-violet-soft transition-colors hover:border-violet-glow/70"
-              >
+          {/* Brand chip + nicotine measurement — one row: the capsule on
+              the left (a real link when the brand resolves in the
+              directory; an inert label otherwise — never href="#"), the
+              nicotine strength right beside it (was: a pill in the old
+              under-price badge row). */}
+            <div className="flex flex-wrap items-center gap-3">
+              {brand ? (
+                <Link
+                  href={`/brand/${brand.slug}`}
+                  aria-label={`View all ${brand.name} products`}
+                  className="inline-flex items-center gap-2 self-start rounded-full border border-violet-glow/40 bg-foreground/[0.03] px-3.5 py-1.5 text-label font-medium uppercase tracking-[0.22em] text-violet-soft transition-colors hover:border-violet-glow/70"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 shrink-0 rounded-full bg-violet-soft"
+                  />
+                  {item.brand}
+                </Link>
+              ) : (
+                <span className="inline-flex items-center gap-2 self-start rounded-full border border-line bg-foreground/[0.03] px-3.5 py-1.5 text-label font-medium uppercase tracking-[0.22em] text-muted-foreground">
+                  <span
+                    aria-hidden="true"
+                    className="size-1.5 shrink-0 rounded-full bg-violet-soft"
+                  />
+                  {item.brand}
+                </span>
+              )}
+              {item.nicotineStrength && (
                 <span
-                  aria-hidden="true"
-                  className="size-1.5 shrink-0 rounded-full bg-violet-soft"
-                />
-                {item.brand}
-              </Link>
-            ) : (
-              <span className="inline-flex items-center gap-2 self-start rounded-full border border-line bg-foreground/[0.03] px-3.5 py-1.5 text-label font-medium uppercase tracking-[0.22em] text-muted-foreground">
-                <span
-                  aria-hidden="true"
-                  className="size-1.5 shrink-0 rounded-full bg-violet-soft"
-                />
-                {item.brand}
-              </span>
-            )}
-            <h1 className="text-h1 font-bold">{item.name}</h1>
+                  className="ml-auto inline-flex items-center rounded-full border border-line px-2.5 py-1 text-[0.72rem] font-medium tracking-wide text-muted-foreground"
+                  title="Nicotine content per stick"
+                >
+                  {item.nicotineStrength}
+                </span>
+              )}
+            </div>
+            <h1 className="pt-3 text-h1 font-bold">{item.name}</h1>
             <p className="text-lead text-muted-foreground">{item.tagline}</p>
 
             {/* Visible mirror of the aggregateRating in the Product JSON-LD
@@ -269,14 +289,14 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
             intentionally avoids repeating the "Specifications" panel title
             (which appears as its own h3 below) so the word shows up once on
             the page, not twice. */}
-        <section id="product-details" aria-labelledby="product-details-heading" className="scroll-mt-28 pt-16">
+        <section id="product-details" aria-labelledby="product-details-heading" className="scroll-mt-28 pt-10 sm:pt-16">
           <h2 id="product-details-heading" className="text-h2 font-bold">
             Product details
           </h2>
           <p className="max-w-2xl pt-3 text-muted-foreground">
             The full listing for {item.name} — description, buying information and everything we record for this item. Panels open by default; toggle any of them as you like.
           </p>
-          <div className="pt-6">
+          <div className="pt-5 sm:pt-6">
             {/* Description and specifications (when authored) start expanded,
                 on every viewport — description first, specifications directly
                 below it. */}
@@ -292,17 +312,17 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
 
         {/* Related */}
         {related.length > 0 && (
-          <section aria-labelledby="related-heading" className="pb-16 pt-16">
+          <section aria-labelledby="related-heading" className="pb-10 pt-10 sm:pb-16 sm:pt-16">
             <h2 id="related-heading" className="text-h2 font-bold">
               Related products
             </h2>
             <p className="max-w-2xl pt-3 text-muted-foreground">
               Other products commonly viewed alongside {item.name} — from the same brand and collection.
             </p>
-            <div className="pt-8">
+            <div className="pt-6 sm:pt-8">
               <ItemGrid items={toCardItems(related)} columns={4} />
             </div>
-            <div className="pt-10">
+            <div className="pt-8 sm:pt-10">
               <Link
                 href="/discover"
                 className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 text-sm text-muted-foreground transition-colors hover:border-violet-glow/50 hover:text-foreground"
