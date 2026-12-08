@@ -3,7 +3,6 @@ import { HeroSection } from "@/components/homepage/hero-section";
 import { OriginSection } from "@/components/homepage/origin-section";
 import { PopularSection } from "@/components/homepage/popular-section";
 import { NewArrivalsBanner } from "@/components/homepage/new-arrivals-banner";
-import { CategorySection } from "@/components/homepage/category-section";
 import { FlavourSection } from "@/components/homepage/flavour-section";
 import { CollectionShowcase } from "@/components/homepage/collection-showcase";
 import { BrandSection } from "@/components/homepage/brand-section";
@@ -54,16 +53,18 @@ export const metadata: Metadata = {
  * Homepage — the reference storefront's full section flow, every section
  * fed from the live catalog:
  *
- *   hero (featured carousel + search + quick links)
+ *   hero (featured carousel + search + dynamic helper chips)
  *   → origins (Discover Our Origins, live counts)
  *   → most popular choices (the FULL TEREA shelf)
  *   → new arrivals banner (isNew products)
- *   → categories (photo cards)
  *   → flavours (DB-derived flavour families)
  *   → collections (Shop the Collections cards)
  *   → brand wall (Authentic TEREA. One shop., live counts)
  *   → free delivery strip (delivery config from settings)
  *   → why TereaCOD (assurances) → company facts → support
+ *
+ * ("Shop by category" was folded away — "Shop the Collections" already
+ * covers the same category cards one section later.)
  *
  * Shell chrome (header, footer, bottom nav, age gate) comes from the
  * (site) layout — untouched by this redesign.
@@ -117,12 +118,35 @@ export default async function HomePage() {
   const popularItems = tereaItems.length > 0 ? tereaItems : featuredItems;
   const newItems = toCardItems(newestPage.items.filter((item) => item.isNew)).slice(0, 3);
 
+  // Dynamic search helpers — the brands and collections holding the MOST
+  // published products right now, ranked by live count (capped at five).
+  // The hero's helper chips re-rank themselves as the catalog restocks
+  // instead of hard-coded static entry points.
+  const searchHelpers = (
+    [
+      ...categories.map((category) => ({
+        kind: "category" as const,
+        label: category.name,
+        href: `/collections/${category.slug}`,
+        count: category.itemCount ?? 0,
+      })),
+      ...brands.map((brand) => ({
+        kind: "brand" as const,
+        label: brand.name,
+        href: `/brand/${brand.slug}`,
+        count: brandCounts[brand.slug] ?? 0,
+      })),
+    ]
+      .filter((helper) => helper.count > 0)
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+  ).slice(0, 5);
+
   return (
     <>
       {/* ItemList rich result — mirrors the TEREA shelf rendered below. */}
       <JsonLd data={itemListJsonLd(tereaItems, "The TEREA range — TereaCOD UAE")} />
 
-      <HeroSection FEATURED_ITEMS={featuredItems} />
+      <HeroSection FEATURED_ITEMS={featuredItems} SEARCH_HELPERS={searchHelpers} />
 
       <OriginSection COUNTS={originCounts} />
 
@@ -137,8 +161,6 @@ export default async function HomePage() {
       <SectionContainer spacing="default">
         <NewArrivalsBanner ITEMS={newItems} NEW_COUNT={newCount} />
       </SectionContainer>
-
-      <CategorySection CATEGORIES={categories} />
 
       <SectionContainer spacing="default">
         <FlavourSection FLAVOURS={flavours} />

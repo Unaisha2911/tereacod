@@ -1,7 +1,7 @@
 import { Link } from "@/components/shared/shop-link";
 import { BadgeCheck, Banknote, Truck, Zap } from "lucide-react";
 import { PageContainer } from "@/components/layout/page-container";
-import { HeroSearch } from "./hero-search";
+import { HeroSearch, type SearchHelper } from "./hero-search";
 import { HeroShowcase } from "./hero-showcase";
 import { USP_FREE_DELIVERY, USP_ONE_HOUR_DELIVERY, USP_PAYMENT } from "@/lib/usp";
 import type { CatalogCardItem } from "@/lib/catalog-card";
@@ -37,7 +37,15 @@ const HERO_FEATURE_CHIPS = [
  * entrance so the LCP headline paints within ~one frame of first paint —
  * no hydration dependency.
  */
-export function HeroSection({ FEATURED_ITEMS }: { FEATURED_ITEMS: CatalogCardItem[] }) {
+export function HeroSection({
+  FEATURED_ITEMS,
+  SEARCH_HELPERS = [],
+}: {
+  FEATURED_ITEMS: CatalogCardItem[];
+  /** Dynamic helper chips under the search pill — the most-stocked
+   *  brands/collections by product count (server-computed). */
+  SEARCH_HELPERS?: SearchHelper[];
+}) {
   return (
     <section aria-labelledby="hero-heading" className="relative -mt-16">
       {/* Sky wash stage with the rounded bottom edge the search pill overlaps. */}
@@ -150,7 +158,7 @@ export function HeroSection({ FEATURED_ITEMS }: { FEATURED_ITEMS: CatalogCardIte
           exactly like the reference storefront. z-20 lifts it above the wash;
           the following section carries matching top padding. */}
       <div className="relative z-20 flex justify-center px-4 pb-10 sm:pb-14">
-        <HeroSearch />
+        <HeroSearch HELPERS={SEARCH_HELPERS} />
       </div>
     </section>
   );

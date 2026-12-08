@@ -7,13 +7,21 @@ import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { CatalogBrowser } from "@/components/shared/catalog-browser";
 import { toCardItems } from "@/lib/catalog-card";
 import { SeoContent } from "@/components/shared/seo-content";
-import { getCategoryBySlugRepo } from "@/server/data";
+import { getBrands, getCategories, getCategoryBySlugRepo } from "@/server/data";
 import { listProducts } from "@/server/repos/catalog";
 import { ORIGIN_LINES } from "@/lib/catalog-origin";
 import { breadcrumbJsonLd, canonical, itemListJsonLd, JsonLd, siteUrl } from "@/lib/seo";
 
 interface CollectionPageProps {
   params: Promise<{ slug: string }>;
+  /**
+   * NOTE: deliberately NO searchParams — a ?brand= facet handled here
+   * would force per-request rendering (no ISR caching, real CPU on every
+   * view under the Workers free plan's ~10 ms cap). The brand facet is
+   * applied CLIENT-SIDE by the CatalogBrowser island (URL ?brand= read on
+   * mount, filtered batches from the catalog API), so this page stays
+   * ISR-cacheable while the filter UX is identical.
+   */
 }
 
 // No generateStaticParams — collection slugs resolve per request at runtime
@@ -72,12 +80,19 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
 
 /** Collection detail — every stocked product on one category shelf.
  *
- *  Listing UX: ONE origin filter row (the CatalogBrowser's chips — the
- *  former static header copy of the same chips was duplicate UI) + sort
- *  + a 16-per-batch "Load more" grid (no numbered pagination). The
+ *  Listing UX: the discover page's FULL filter stack — scoped search, the
+ *  category chip row (this collection active, siblings one click away),
+ *  the origin-line chips, availability capsules and sort — over a
+ *  16-per-batch "Load more" grid (no numbered pagination). The
  *  collection description renders BELOW the product shelf (it used to
  *  sit in the header and push the grid below the fold) — products lead
  *  the page, editorial copy follows.
+ *
+ *  BRAND FACET (?brand=): applied CLIENT-SIDE by the island (see the
+ *  interface note) — the page itself renders the base category shelf and
+ *  stays ISR-cacheable. Brand pages link here with their context carried
+ *  along, mirroring how the origin pages accept ?collection= / ?brand=.
+ *
  *  SEO: ItemList JSON-LD up top, keyword-rich editorial copy below the
  *  Load more control, plus origin landing-page links so crawlers can
  *  reach /origin/* from every shelf. */
@@ -86,9 +101,13 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
   const category = await getCategoryBySlugRepo(slug);
   if (!category) notFound();
 
+  // Brand directory for the client-side ?brand= facet chip labels.
+  const [brands, categories] = await Promise.all([getBrands(), getCategories()]);
+
   // FIRST 16 server-rendered (one category-scoped catalog query + its
-  // hydrate, cached 10s); the CatalogBrowser fetches later batches from
-  // /api/v1/catalog/products on demand. Nothing loads the whole shelf.
+  // hydrate, cached 10s + ISR 300s); the CatalogBrowser fetches later
+  // batches from /api/v1/catalog/products on demand. Nothing loads the
+  // whole shelf.
   const shelf = await listProducts({ categorySlug: category.slug, page: 1, pageSize: 16 });
   const items = shelf.items;
 
@@ -135,6 +154,9 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
           showSearch
           searchPlaceholder={`Search ${category.name.toLowerCase()}…`}
           showAvailability
+          categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
+          activeCategorySlug={category.slug}
+          knownBrands={brands.map((b) => ({ slug: b.slug, name: b.name }))}
           emptyTitle="Nothing in this collection yet"
           emptyBody="New records are added as their documentation completes. Explore the full range in the meantime."
         />

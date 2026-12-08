@@ -2,23 +2,31 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Globe2, LayoutGrid, LifeBuoy, Search, Zap } from "lucide-react";
+import { ArrowRight, BadgeCheck, LayoutGrid, Search } from "lucide-react";
 import { Link } from "@/components/shared/shop-link";
 
-const QUICK_LINKS = [
-  { href: "#origins", label: "Browse by Origin", icon: Globe2 },
-  { href: "/collections/iqos-devices", label: "IQOS ILUMA Devices", icon: Zap },
-  { href: "/collections", label: "All Collections", icon: LayoutGrid },
-  { href: "/help", label: "Delivery Information", icon: LifeBuoy },
-] as const;
+/** One dynamic search helper — the busiest brands/collections by product
+ *  count, computed server-side from the live catalog. */
+export interface SearchHelper {
+  label: string;
+  href: string;
+  count: number;
+  kind: "brand" | "category";
+}
 
 /**
  * HeroSearch — the storefront search pill that overlaps the hero's bottom
- * edge (the reference design's floating search), with the quick-entry row
+ * edge (the reference design's floating search), with the helper chip row
  * beneath it. Submitting navigates to the existing /search route with the
  * query — no new backend surface needed, the suggest API keeps working.
+ *
+ * The chips are DYNAMIC catalog data: the brands and collections holding
+ * the MOST products right now (server-computed top-N by published count),
+ * each linking to its dedicated shelf with its live count badge — so the
+ * helpers re-rank themselves as the admin restocks the catalog instead of
+ * hard-coding four static entry points.
  */
-export function HeroSearch() {
+export function HeroSearch({ HELPERS = [] }: { HELPERS?: SearchHelper[] }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
 
@@ -54,22 +62,32 @@ export function HeroSearch() {
         </button>
       </form>
 
-      <ul
-        aria-label="Popular entry points"
-        className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3"
-      >
-        {QUICK_LINKS.map((link) => (
-          <li key={link.label}>
-            <Link
-              href={link.href}
-              className="inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-4 py-2 text-[0.78rem] font-medium text-muted-foreground shadow-[0_6px_18px_-10px_rgba(30,107,163,0.35)] backdrop-blur transition-colors hover:border-violet-glow/45 hover:text-foreground"
-            >
-              <link.icon className="size-3.5 text-violet-soft" aria-hidden="true" />
-              {link.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {HELPERS.length > 0 && (
+        <ul
+          aria-label="Most stocked brands and collections"
+          className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3"
+        >
+          {HELPERS.map((helper) => (
+            <li key={helper.href}>
+              <Link
+                href={helper.href}
+                aria-label={`${helper.label} — ${helper.count} ${helper.count === 1 ? "product" : "products"}`}
+                className="inline-flex min-h-9 items-center gap-2 rounded-full border border-line bg-white/80 px-4 py-1.5 text-[0.78rem] font-medium text-muted-foreground shadow-[0_6px_18px_-10px_rgba(30,107,163,0.35)] backdrop-blur transition-colors hover:border-violet-glow/45 hover:text-foreground"
+              >
+                {helper.kind === "brand" ? (
+                  <BadgeCheck className="size-3.5 shrink-0 text-violet-soft" aria-hidden="true" />
+                ) : (
+                  <LayoutGrid className="size-3.5 shrink-0 text-violet-soft" aria-hidden="true" />
+                )}
+                {helper.label}
+                <span className="rounded-full bg-foreground/[0.06] px-1.5 py-0.5 text-[0.66rem] font-semibold leading-none text-muted-foreground">
+                  {helper.count}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

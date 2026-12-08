@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
-import { Search } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Search, X } from "lucide-react";
 import { Select } from "@/components/forms/fields";
 import { SORT_OPTION_LIST, type SortKey } from "@/lib/catalog-sort";
 import { AVAILABILITY_OPTIONS, type AvailabilityFilter } from "@/lib/catalog-filters";
 import { originCountsFor } from "@/lib/catalog-origin";
 import { OriginFilterChips } from "./origin-filter-chips";
+import { CategoryFilterChips } from "./category-filter-chips";
 import { FilterBar } from "./admin-primitives";
 import { LoadMoreGrid } from "./load-more-grid";
 import { catalogService } from "@/services/catalog";
@@ -42,6 +44,13 @@ export function CatalogBrowser({
   searchPlaceholder = "Search this shelf…",
   /** Availability filter capsules (All / Available / Low stock / Out). */
   showAvailability = false,
+  /** Category chips row (the discover page's collection chips) — link
+   *  chips to /collections/<slug>, with this shelf's category active. */
+  categories,
+  activeCategorySlug,
+  /** Filters carried into the collection pages' combined view (?brand=…). */
+  categoryChipContext,
+  knownBrands,
   columns = 3,
   emptyTitle = "No items found",
   emptyBody = "Try adjusting your filters or search terms.",
@@ -64,6 +73,15 @@ export function CatalogBrowser({
   searchPlaceholder?: string;
   /** Show the availability filter capsules. */
   showAvailability?: boolean;
+  /** Category chip row data (slug + name; all categories render). */
+  categories?: ReadonlyArray<{ slug: string; name: string }>;
+  /** Slug of the category this shelf already is (aria-current on the chip). */
+  activeCategorySlug?: string;
+  /** Other active filters carried into the collection pages (?brand=…). */
+  categoryChipContext?: Record<string, string | undefined>;
+  /** Brand directory for resolving the client-side ?brand= facet's chip
+   *  label (collection shelves; brand pages resolve from their own query). */
+  knownBrands?: ReadonlyArray<{ slug: string; name: string }>;
   columns?: 3 | 4;
   emptyTitle?: string;
   emptyBody?: string;
@@ -73,6 +91,14 @@ export function CatalogBrowser({
   const [totalCount, setTotalCount] = useState(total);
   const [sort, setSort] = useState<SortKey>("featured");
   const [loading, setLoading] = useState(false);
+  // Client-side brand facet (?brand= in the URL — brand pages link to
+  // collection shelves with their context carried along). The server page
+  // renders the BASE shelf and stays ISR-cacheable; the combined
+  // collection×brand view is applied HERE from the catalog API, which
+  // intersects brand with the page's shelf scope. Read once on mount from
+  // window.location (NOT useSearchParams — that would require a Suspense
+  // boundary on every prerendered route that embeds this island).
+  const [brandFacet, setBrandFacet] = useState<string | undefined>(undefined);
   // Scoped search — the input mirrors what the visitor types; `search`
   // holds the COMMITTED term that page 2+ and sort/availability batches
   // reuse (typing without submitting never desyncs the batch sequence).
@@ -81,6 +107,7 @@ export function CatalogBrowser({
   const [availability, setAvailability] = useState<AvailabilityFilter>("all");
   // Guards against a superseded request writing stale results (sort race).
   const requestIdRef = useRef(0);
+  const router = useRouter();
 
   // The island remounts per navigation (each server page renders a fresh
   // element), so props are stable for this component's lifetime.
@@ -89,7 +116,7 @@ export function CatalogBrowser({
       page: number,
       sortKey: SortKey,
       mode: "replace" | "append",
-      overrides?: { q?: string; availability?: AvailabilityFilter }
+      overrides?: { q?: string; availability?: AvailabilityFilter; brand?: string | undefined }
     ) => {
       const requestId = ++requestIdRef.current;
       setLoading(true);
@@ -102,7 +129,7 @@ export function CatalogBrowser({
           // to the SAME shelf — spreading the raw echo silently dropped
           // every filter and page 2+ mixed in the whole catalog.
           categorySlug: query?.collection,
-          brandSlug: query?.brand,
+          brandSlug: overrides?.brand ?? query?.brand,
           originSlug: query?.origin,
           query: overrides?.q ?? query?.q,
           availability: overrides?.availability ?? availability,
@@ -126,8 +153,20 @@ export function CatalogBrowser({
     [query, availability]
   );
 
+  // Apply the URL's ?brand= facet once on mount (see the state note).
+  const mountedRef = useRef(false);
+  useEffect(() => {
+    if (mountedRef.current) return;
+    mountedRef.current = true;
+    const fromUrl = new URLSearchParams(window.location.search).get("brand")?.trim();
+    if (fromUrl) {
+      setBrandFacet(fromUrl);
+      void fetchBatch(1, "featured", "replace", { brand: fromUrl });
+    }
+  }, [fetchBatch]);
+
   const onLoadMore = () => {
-    void fetchBatch(Math.floor(items.length / PAGE_SIZE) + 1, sort, "append", { q: search, availability });
+    void fetchBatch(Math.floor(items.length / PAGE_SIZE) + 1, sort, "append", { q: search, availability, brand: brandFacet });
   };
 
   const onSortChange = (next: string) => {
@@ -135,7 +174,7 @@ export function CatalogBrowser({
     setSort(sortKey);
     // Server-side sort: refetch the first batch under the new ordering
     // (the Load-more batch sequence restarts from there).
-    void fetchBatch(1, sortKey, "replace", { q: search, availability });
+    void fetchBatch(1, sortKey, "replace", { q: search, availability, brand: brandFacet });
   };
 
   // Search submits IN PLACE over this shelf — the API intersects q with
@@ -145,13 +184,28 @@ export function CatalogBrowser({
     e.preventDefault();
     const q = searchValue.trim();
     setSearch(q);
-    void fetchBatch(1, sort, "replace", { q, availability });
+    void fetchBatch(1, sort, "replace", { q, availability, brand: brandFacet });
   };
 
   const onAvailabilityChange = (next: AvailabilityFilter) => {
     setAvailability(next);
-    void fetchBatch(1, sort, "replace", { q: search, availability: next });
+    void fetchBatch(1, sort, "replace", { q: search, availability: next, brand: brandFacet });
   };
+
+  // Clear the client-side ?brand= facet: drop the param from the URL and
+  // refetch the unfiltered shelf (the page's base scope only).
+  const clearBrandFacet = () => {
+    setBrandFacet(undefined);
+    router.replace(window.location.pathname, { scroll: false });
+    void fetchBatch(1, sort, "replace", { q: search, availability, brand: undefined });
+  };
+
+  // Display label for the active brand facet (slug OR exact name in the
+  // URL — resolve to the friendly brand name when known).
+  const brandFacetLabel = brandFacet
+    ? (knownBrands?.find((b) => b.slug.toLowerCase() === brandFacet.toLowerCase()) ??
+        knownBrands?.find((b) => b.name.toLowerCase() === brandFacet.toLowerCase()))?.name ?? brandFacet
+    : undefined;
 
   // Facet counts — a multi-origin listing counts toward EVERY line it
   // stocks. Computed over the ACCUMULATED batches (same contract as the
@@ -185,6 +239,24 @@ export function CatalogBrowser({
 
   return (
     <div className="space-y-6">
+      {/* Active client-side brand facet — clearable (mirrors the origin
+          pages' active-filter bar). Renders before the search box so the
+          filtered state is visible without scrolling. */}
+      {brandFacetLabel && (
+        <div role="group" aria-label="Active filters" className="flex flex-wrap items-center gap-2">
+          <span className="text-[0.78rem] uppercase tracking-[0.14em] text-muted-foreground">Filtered by</span>
+          <button
+            type="button"
+            onClick={clearBrandFacet}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-violet-glow/50 bg-violet-glow/15 px-4 text-[0.8rem] font-medium text-foreground transition-colors hover:border-violet-glow/80"
+            aria-label={`Brand: ${brandFacetLabel} — clear this filter`}
+          >
+            Brand: {brandFacetLabel}
+            <X className="size-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
       {showSearch && (
         <form role="search" onSubmit={onSearchSubmit}>
           <div className="relative flex max-w-xl items-center">
@@ -205,6 +277,16 @@ export function CatalogBrowser({
             </button>
           </div>
         </form>
+      )}
+
+      {/* Category chips — same row order as the discover page: search,
+          then categories, then origin lines. */}
+      {categories && categories.length > 0 && (
+        <CategoryFilterChips
+          categories={categories}
+          activeSlug={activeCategorySlug}
+          context={categoryChipContext}
+        />
       )}
 
       {showOriginFilter && <OriginFilterChips counts={counts} context={originFilterContext} />}
@@ -239,7 +321,11 @@ export function CatalogBrowser({
         loading={loading}
         columns={columns}
         emptyTitle={emptyTitle}
-        emptyBody={emptyBody}
+        emptyBody={
+          brandFacet && totalCount === 0
+            ? "Nothing here matches the active brand filter — clear it above or explore the full shelf."
+            : emptyBody
+        }
         loadMoreLabel={loadMoreLabel}
         activeOriginSlug={query?.origin}
       />

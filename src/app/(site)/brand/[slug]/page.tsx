@@ -8,7 +8,7 @@ import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { CatalogBrowser } from "@/components/shared/catalog-browser";
 import { toCardItems } from "@/lib/catalog-card";
 import { SeoContent } from "@/components/shared/seo-content";
-import { getBrandBySlugRepo } from "@/server/data";
+import { getBrandBySlugRepo, getCategories } from "@/server/data";
 import { brandItemCounts, listProducts } from "@/server/repos/catalog";
 import { ORIGIN_LINES } from "@/lib/catalog-origin";
 import { breadcrumbJsonLd, canonical, itemListJsonLd, JsonLd, siteUrl } from "@/lib/seo";
@@ -89,6 +89,11 @@ export default async function BrandPage({ params }: BrandPageProps) {
   // getBrandItems() hydrated up to 48 products per request up front.
   const shelf = await listProducts({ brandSlug: slug, page: 1, pageSize: 16 });
   const items = shelf.items;
+  // Category chip row data — every category renders; each chip opens its
+  // collection shelf with THIS brand carried along (?brand=), so the
+  // category-wise filter keeps the brand context exactly like the
+  // origin-line chips keep theirs.
+  const categories = await getCategories();
 
   return (
     <PageContainer width="default" className="pb-16 sm:pb-24">
@@ -158,6 +163,8 @@ export default async function BrandPage({ params }: BrandPageProps) {
             showSearch
             searchPlaceholder={`Search ${brand.name} products…`}
             showAvailability
+            categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
+            categoryChipContext={{ brand: brand.slug }}
             emptyTitle={`No ${brand.name} products listed yet`}
             emptyBody="This brand's regional range is being curated — check the collections in the meantime."
           />

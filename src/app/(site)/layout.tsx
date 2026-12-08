@@ -16,19 +16,33 @@ import { hasPermission } from "@/server/rbac";
  * notice instead of storefront pages. Staff keep full access, and the
  * admin console lives outside this layout so it always stays reachable.
  *
- * Render the ENTIRE public site dynamically (per request).
+ * Render the ENTIRE public site with ISR: stale after 300s, refreshed from
+ * D1/KV by the next request after the window.
  *
- * Why: header nav, footer columns, homepage sections, FAQ and legal bodies
- * all read D1/KV. If this segment were statically prerendered, pages would
- * bake whatever database the BUILD machine happened to have — a CI runner's
- * auto-migrated empty db/tereacod.db produces the exact "menu items and
- * homepage products/brands/collections missing" defect seen in production,
- * and even a seeded build freezes content until the next deploy (products
- * added from the admin console would never appear). Dynamic rendering makes
- * the build machine's DB state irrelevant and admin edits visible instantly;
- * on Workers the D1/KV reads are co-located and sub-millisecond.
+ * WHY NOT force-dynamic ANY MORE: every per-request React render burns real
+ * CPU, and this deployment runs on the Workers FREE plan whose per-request
+ * CPU budget is ~10 ms — busy content pages intermittently exceeded it and
+ * Cloudflare reported error 1102 ("Worker exceeded resource limits"). ISR
+ * changes the economics: after a page's first render, every further view in
+ * the window is served from the OpenNext incremental cache (R2) — one R2
+ * read, not a React render — and it covers the client-side navigation
+ * payloads too (RSC flights cache alongside the HTML). Admin edits surface
+ * within ~5 minutes; the proxy.ts colo cache on top re-fills in the
+ * background so the stale window is usually invisible.
+ *
+ * Build-time prerendering is SAFE again (the original reason for
+ * force-dynamic): the local DB client auto-migrates, and
+ * scripts/ensure-build-db.ts (wired into build:next) seeds a missing
+ * db/tereacod.db from the committed starter catalog — a CI runner can no
+ * longer bake an empty homepage. Parametric routes (/collections/*,
+ * /brand/*) have no generateStaticParams, so nothing is prerendered for
+ * them; their first live render populates the cache. Routes that must
+ * render per-request stay that way automatically (search/origin/product
+ * read searchParams; account surfaces read cookies). The maintenance check
+ * below reads KV at build time — outside Workers kvGet falls back to the
+ * local SQLite kv_store, and the defaults are the safe state (site online).
  */
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   // Flags gate EVERY page render. A transient KV failure must never abort

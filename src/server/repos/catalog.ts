@@ -536,13 +536,12 @@ export async function originProductCounts(): Promise<Record<string, number>> {
  *
  * TEREA flavour identity lives in the product NAMES the admin authors
  * ("TEREA Amber", "TEREA Black Menthol", "TEREA Purple Wave"…), so the
- * chip list is derived live from published terea-sticks names instead of
- * a hard-coded flavour list — a renamed/added product updates the shelf
- * on the next cache cycle. Derivation:
- *   • multi-word names collapse to their flavour family (Black Menthol →
- *     Menthol, Purple Wave → Purple, Sun Pearl → Pearl, Smooth Regular →
- *     Regular, Yugen Dimension → Yugen);
- *   • single-word names are the family (Amber, Silver, Turquoise…).
+ * chip list is derived live from published stick names — add a "TEREA
+ * Green" listing and a Green chip appears; rename one and the shelf
+ * updates on the next cache cycle. ONLY names carrying a word from the
+ * curated FLAVOUR_VOCAB produce a chip (see the note above the vocab) —
+ * devices, other stocked brands and plain colour descriptors never land
+ * on the flavour shelf, no matter how the admin names the catalog.
  * Swatches are PRESENTATIONAL only — flavour-identity colours keyed by
  * family with a brand fallback, the same way variant swatches render.
  */
@@ -567,6 +566,39 @@ const FLAVOUR_SWATCHES: Record<string, string> = {
   Yugen: "#4a3f63",
 };
 
+/**
+ * The REAL TEREA flavour vocabulary — the only words that may become a
+ * flavour chip. Deriving families from the first word of every product
+ * name leaks on admin-authored catalogs: devices ("IQOS ILUMA i One" →
+ * "IQOS"), other stocked brands ("HEETS Amber" → "HEETS") and plain
+ * colour/descriptor words all used to land on the homepage flavour shelf
+ * alongside genuine flavours. With the vocabulary, a product name counts
+ * toward a family ONLY when it contains one of these aliases; everything
+ * else (devices, brands, accessories, colour descriptors like "Black" or
+ * "Terra") is silently skipped. Longer aliases are checked first, so
+ * "Black Menthol" and "Smooth Regular" match their specific family before
+ * the generic "menthol"/"regular" aliases.
+ */
+const FLAVOUR_VOCAB: ReadonlyArray<{ family: string; aliases: string[] }> = [
+  { family: "Regular", aliases: ["smooth regular", "balanced regular", "rich regular", "regular"] },
+  { family: "Menthol", aliases: ["black menthol", "green menthol", "menthol"] },
+  { family: "Purple", aliases: ["purple wave", "purple menthol", "purple"] },
+  { family: "Pearl", aliases: ["pearl"] },
+  { family: "Turquoise", aliases: ["turquoise"] },
+  { family: "Sienna", aliases: ["sienna"] },
+  { family: "Bronze", aliases: ["bronze"] },
+  { family: "Silver", aliases: ["silver"] },
+  { family: "Amber", aliases: ["amber"] },
+  { family: "Yellow", aliases: ["yellow"] },
+  { family: "Mint", aliases: ["mint"] },
+  { family: "Yugen", aliases: ["yugen"] },
+];
+
+const FLAVOUR_ALIAS_PATTERNS: ReadonlyArray<{ family: string; alias: string }> =
+  FLAVOUR_VOCAB.flatMap((entry) =>
+    entry.aliases.map((alias) => ({ family: entry.family, alias }))
+  ).sort((a, b) => b.alias.length - a.alias.length);
+
 export async function listFlavourFamilies(): Promise<FlavourFamily[]> {
   return cached("catalog:flavour-families", CACHE_TTL.taxonomy, async () => {
     const db = await getDb();
@@ -586,14 +618,15 @@ export async function listFlavourFamilies(): Promise<FlavourFamily[]> {
 
     // Fallback for admin-authored catalogs: the shelf families derive from
     // the TEREA-sticks category, but a renamed/added category must not
-    // blank the section — fall back to every published stick product
-    // (device hardware, i.e. IQOS-* names, excluded).
+    // blank the section — fall back to every published product and let the
+    // vocabulary matching do the filtering (devices, accessories and other
+    // brands never match a flavour alias, so they drop out naturally).
     let source = rows;
     if (source.length === 0) {
       source = await db
         .all<{ name: string }>(
           `SELECT name FROM products
-           WHERE published_at IS NOT NULL AND name NOT LIKE 'IQOS%'
+           WHERE published_at IS NOT NULL
            ORDER BY name`
         )
         .catch((error) => {
@@ -602,15 +635,16 @@ export async function listFlavourFamilies(): Promise<FlavourFamily[]> {
         });
     }
 
-    const familyFor = (name: string): string => {
-      const flavour = name.replace(/^TEREA\s+/i, "").trim();
-      if (/^black\s+menthol$/i.test(flavour)) return "Menthol";
-      if (/^purple\b/i.test(flavour)) return "Purple";
-      if (/^\w+\s+pearl$/i.test(flavour)) return "Pearl";
-      if (/^\w+\s+regular$/i.test(flavour)) return "Regular";
-      if (/^yugen\b/i.test(flavour)) return "Yugen";
-      // Single-word flavour ("Amber", "Bronze"…) or already-compact label.
-      return flavour.split(/\s+/)[0];
+    // Vocabulary match — longest alias first, first hit wins ("Black
+    // Menthol" → Menthol before the generic "menthol" alias; "Smooth
+    // Regular" → Regular before the generic "regular" alias). Names with
+    // no alias hit are NOT flavours and are skipped entirely.
+    const familyFor = (name: string): string | undefined => {
+      const haystack = name.toLowerCase();
+      for (const pattern of FLAVOUR_ALIAS_PATTERNS) {
+        if (haystack.includes(pattern.alias)) return pattern.family;
+      }
+      return undefined;
     };
 
     const counts = new Map<string, number>();

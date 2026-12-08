@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Link } from "@/components/shared/shop-link";
 import { PackageSearch, Search } from "lucide-react";
 import { PageHeading } from "@/components/layout/page-heading";
 import { PageContainer } from "@/components/layout/page-container";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadMoreGrid } from "@/components/shared/load-more-grid";
 import { OriginFilterChips } from "@/components/shared/origin-filter-chips";
+import { CategoryFilterChips } from "@/components/shared/category-filter-chips";
 import { SeoContent } from "@/components/shared/seo-content";
 import { FilterBar } from "@/components/shared/admin-primitives";
 import { Select } from "@/components/forms/fields";
@@ -158,22 +158,10 @@ export function DiscoverView({
         </div>
       </form>
 
-      {/* Collection chips — each lands on the collection's own page */}
-      <div
-        role="group"
-        aria-label="Browse collections"
-        className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-      >
-        {categories.map((c) => (
-          <Link
-            key={c.slug}
-            href={`/collections/${c.slug}`}
-            className="min-h-11 shrink-0 whitespace-nowrap rounded-full border border-line px-4 text-[0.8rem] font-medium text-muted-foreground transition-colors hover:border-line-strong hover:text-foreground"
-          >
-            {c.name}
-          </Link>
-        ))}
-      </div>
+      {/* Collection chips — each lands on the collection's own page.
+          Shared chip row (vertically-centered capsules, same row the
+          collection/brand/origin pages render). */}
+      <CategoryFilterChips categories={categories.map((c) => ({ slug: c.slug, name: c.name }))} />
 
       {/* Origin line chips — each lands on the line's dedicated page */}
       <OriginFilterChips className="mt-3" ariaLabel="Shop by origin line" counts={originCounts} />

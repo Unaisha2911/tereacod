@@ -56,6 +56,16 @@ const PUBLIC_ACCOUNT_PATHS = new Set([
 /** Fill requests announce themselves so the cache layer never self-recurses. */
 const FILL_HEADER = "x-terea-html-cache-fill";
 /**
+ * Cache-key version — BUMP ON EVERY DEPLOY-RELEVANT CODE CHANGE (this
+ * file, layout chunks, anything that changes what the HTML references).
+ * Cached entries keyed under the old version become unreachable, so a new
+ * deployment can never serve HTML that references chunks the new build no
+ * longer ships (the stale-asset window would otherwise last HTML_MAX_AGE_S).
+ * Content-only changes (admin edits) need NO bump — the serve-stale-while-
+ * revalidate scheme below refreshes entries on its own.
+ */
+const HTML_CACHE_VERSION = "v2-isr";
+/**
  * SOFT freshness window (seconds): entries younger than this are served
  * as-is to every visitor. Entries OLDER than this are still served — but
  * a background re-fill starts so the NEXT view is fresh (serve-stale-
@@ -63,14 +73,19 @@ const FILL_HEADER = "x-terea-html-cache-fill";
  * stale) while bounding SSR to roughly one render per URL per soft-TTL
  * per colo, instead of one render PER VIEW.
  */
-const HTML_SOFT_TTL_S = 45;
+const HTML_SOFT_TTL_S = 240;
 /**
  * HARD age ceiling (seconds): entries older than this are never served —
  * the visitor renders live and the cache refills. Bounds worst-case
  * staleness (e.g. a deployside colo that stopped filling) the same way
- * the old fixed TTL did.
+ * the old fixed TTL did. 30 min: with ISR (see (site)/layout.tsx) the
+ * OpenNext R2 cache already re-renders each page at most once per 300 s
+ * GLOBALLY, so this layer's ceiling only has to cover long-tail URLs no
+ * one visited recently — the dominant remaining source of live renders
+ * (and therefore of free-plan 1102s) was every URL older than 5 minutes
+ * rendering live on its next view.
  */
-const HTML_MAX_AGE_S = 300;
+const HTML_MAX_AGE_S = 1800;
 /** Responses above this are never stored (protects isolate memory). */
 const MAX_CACHED_HTML_BYTES = 2 * 1024 * 1024;
 /** Marketing/tracking params dropped from the cache key to raise hit rate. */
@@ -128,7 +143,7 @@ function cacheKeyUrl(request: NextRequest): string {
     if (!STRIPPED_PARAMS.test(key)) params.set(key, value);
   }
   url.search = params.toString() ? `?${params.toString()}` : "";
-  return url.toString();
+  return `${HTML_CACHE_VERSION}|${url.toString()}`;
 }
 
 /** Run `fn` in the background where the platform allows (Workers waitUntil). */
@@ -150,17 +165,12 @@ function runInBackground(fn: () => Promise<void>): void {
  * the byte cap. The request carries FILL_HEADER so the inner pass never
  * re-enters this layer (no recursion).
  *
- * WHY THERE IS NO CACHE-CONTROL GUARD ON THE INNER RESPONSE: Next.js
- * stamps every force-dynamic page with `private, no-cache, no-store,
- * max-age=0, must-revalidate`. The original guard treated that boilerplate
- * header as a cache opt-out — which meant EVERY fill self-fetched a full
- * render and then discarded it: the cache never populated, every anonymous
- * page view rendered TWICE (once live, once for the discarded fill), and
- * the doubled CPU/D1 load spiralled into the intermittent 500s (React
- * #441 server-render errors + sustained resource exhaustion). Cacheability
- * for anonymous HTML is decided HERE (isCacheablePage + the signed-in
- * cookie check), not by the header Next.js puts on dynamic pages — the
- * stored entry is re-stamped `public, max-age=${HTML_TTL_S}` below.
+ * WHY THERE IS NO CACHE-CONTROL GUARD ON THE INNER RESPONSE: dynamic Next
+ * pages stamp `private, no-cache, no-store, max-age=0, must-revalidate`
+ * (ISR-cached pages stamp public max-age instead) — cacheability for
+ * anonymous HTML is decided HERE (isCacheablePage + the signed-in cookie
+ * check), not by the response header — the stored entry is re-stamped
+ * `public, max-age=${HTML_MAX_AGE_S}` below.
  */
 async function fillHtmlCache(url: string): Promise<void> {
   const cache = edgeCache();
