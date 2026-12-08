@@ -854,8 +854,14 @@ export function ProductEditorView({ detail }: { detail: AdminProductDetail }) {
                 <FormField label="Tagline" htmlFor="p-tagline" required className="sm:col-span-2">
                   <TextInput id="p-tagline" value={state.tagline} onChange={(e) => patch({ tagline: e.target.value })} maxLength={240} />
                 </FormField>
-                <FormField label="Description" htmlFor="p-description" required className="sm:col-span-2">
-                  <TextArea id="p-description" rows={5} value={state.description} onChange={(e) => patch({ description: e.target.value })} />
+                <FormField
+                  label="Description"
+                  htmlFor="p-description"
+                  required
+                  className="sm:col-span-2"
+                  hint="Formatting is kept on the product page: a blank line starts a new paragraph, lines starting with “- ” become bullet points and “1. ” a numbered list."
+                >
+                  <TextArea id="p-description" rows={8} value={state.description} onChange={(e) => patch({ description: e.target.value })} />
                 </FormField>
                 <FormField label="Nicotine strength" htmlFor="p-nicotine" hint="e.g. 20 mg/ml — leave blank for devices.">
                   <TextInput id="p-nicotine" value={state.nicotineStrength} onChange={(e) => patch({ nicotineStrength: e.target.value })} maxLength={80} />

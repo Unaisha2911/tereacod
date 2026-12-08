@@ -1,4 +1,5 @@
 import type { CatalogItem, ItemVariant } from "@/types";
+import { leadParagraph } from "@/components/shared/rich-text";
 import {
   initialVariantSelection,
   selectedVariantIds,
@@ -141,7 +142,7 @@ export function productJsonLd(item: CatalogItem, brandName?: string): JsonLdObje
     "@context": "https://schema.org",
     "@type": "Product",
     name: item.name,
-    description: item.description,
+    description: leadParagraph(item.description),
     sku: item.sku,
     ...(item.model ? { mpn: item.model } : {}),
     ...(item.images.length ? { image: item.images.map((src) => siteAssetUrl(src)) } : {}),

@@ -83,7 +83,7 @@ export function NewArrivalsBanner({
                       prefetch={false}
                       aria-label={`${item.name} — view product information`}
                       className={[
-                        "anim-float group relative block overflow-hidden rounded-2xl border border-line bg-white shadow-[0_18px_40px_-22px_rgba(23,68,105,0.45)] transition-transform duration-500 hover:scale-[1.04]",
+                        "anim-float group relative block overflow-hidden rounded-2xl border border-line bg-white shadow-[0_18px_40px_-22px_rgba(30,107,163,0.45)] transition-transform duration-500 hover:scale-[1.04]",
                         index === 0
                           ? "z-20 w-36 rotate-[-5deg] sm:w-44"
                           : index === 1

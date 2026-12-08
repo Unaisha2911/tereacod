@@ -44,7 +44,7 @@ export function BottomNavigation({ items }: { items: NavigationItem[] }) {
       initial={false}
       animate={{ y: hideNav ? "115%" : "0%" }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="glass-strong fixed inset-x-0 bottom-0 z-50 border-t border-line shadow-[0_-10px_32px_-16px_rgba(23,68,105,0.22)] md:hidden"
+      className="glass-strong fixed inset-x-0 bottom-0 z-50 border-t border-line shadow-[0_-10px_32px_-16px_rgba(30,107,163,0.22)] md:hidden"
       style={{ paddingBottom: "max(env(safe-area-inset-bottom, 0px), 0.25rem)" }}
     >
       <ul className="mx-auto flex max-w-lg items-stretch justify-around px-2">

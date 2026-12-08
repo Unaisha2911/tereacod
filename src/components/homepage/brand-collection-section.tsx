@@ -44,7 +44,7 @@ export function BrandCollectionSection({ BRANDS, ITEM_COUNTS }: { BRANDS: Brand[
         <RevealSection>
           {/* White card floating on the sky-smoke canvas — the shop-window
               panel. Soft blue-tinted shadow, no dark scrim. */}
-          <div className="relative overflow-hidden rounded-3xl border border-line bg-card shadow-[0_8px_30px_-18px_rgba(23,68,105,0.25)]">
+          <div className="relative overflow-hidden rounded-3xl border border-line bg-card shadow-[0_8px_30px_-18px_rgba(30,107,163,0.25)]">
             {/* Quiet top hairline — the former rainbow rail (violet → ice →
                 red → magenta gradient) is retired with the neon look. */}
             <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-line" />

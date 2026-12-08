@@ -121,7 +121,7 @@ export default async function BrandPage({ params }: BrandPageProps) {
               <img
                 src={brand.logo}
                 alt={`${brand.name} logo`}
-                className="h-14 w-auto object-contain drop-shadow-[0_6px_16px_rgba(23,68,105,0.18)] sm:h-16"
+                className="h-14 w-auto object-contain drop-shadow-[0_6px_16px_rgba(30,107,163,0.18)] sm:h-16"
               />
             )}
             {brand.name}
@@ -136,11 +136,6 @@ export default async function BrandPage({ params }: BrandPageProps) {
           </ul>
         </div>
       </section>
-
-      {/* Brand story */}
-      <SectionContainer spacing="sm" className="pt-8">
-        <p className="max-w-2xl text-[0.95rem] leading-relaxed text-foreground/85">{brand.description}</p>
-      </SectionContainer>
 
       {/* Products by brand — 16 per batch with Load more (no page numbers) */}
       <SectionContainer spacing="sm" className="pt-0">
@@ -164,6 +159,17 @@ export default async function BrandPage({ params }: BrandPageProps) {
             emptyBody="This brand's regional range is being curated — check the collections in the meantime."
           />
         </div>
+      </SectionContainer>
+
+      {/* Brand story — rendered BELOW the product shelf (moved out of the
+          header so the catalog leads the page and copy follows). */}
+      <SectionContainer spacing="sm" className="pt-0">
+        <section aria-label={`About ${brand.name}`} className="mt-16 border-t border-line pt-10">
+          <div className="max-w-3xl">
+            <h2 className="font-display text-h3 font-semibold text-foreground">About {brand.name}</h2>
+            <p className="mt-4 text-[0.95rem] leading-relaxed text-muted-foreground">{brand.description}</p>
+          </div>
+        </section>
       </SectionContainer>
 
       {/* Below-the-fold editorial copy for the brand shelf. */}

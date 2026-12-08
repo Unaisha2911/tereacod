@@ -64,7 +64,7 @@ export function HeroShowcase({ ITEMS }: { ITEMS: CatalogCardItem[] }) {
               aria-label={`${active.name} — view product information`}
               className="group relative block h-[78%] w-[62%]"
             >
-              <div className="absolute inset-0 overflow-hidden rounded-2xl border border-line bg-white shadow-[0_28px_60px_-28px_rgba(23,68,105,0.45)] transition-transform duration-500 ease-out group-hover:scale-[1.02]">
+              <div className="absolute inset-0 overflow-hidden rounded-2xl border border-line bg-white shadow-[0_28px_60px_-28px_rgba(30,107,163,0.45)] transition-transform duration-500 ease-out group-hover:scale-[1.02]">
                 {active.images[0] ? (
                   <Image
                     src={active.images[0]}
@@ -82,7 +82,7 @@ export function HeroShowcase({ ITEMS }: { ITEMS: CatalogCardItem[] }) {
               </div>
               {/* Name + price tag riding the pack — the reference's caption
                   under the hero boxes. */}
-              <div className="glass-strong absolute -bottom-5 left-1/2 flex max-w-[115%] -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full py-2 pl-4 pr-2 shadow-[0_14px_30px_-16px_rgba(23,68,105,0.5)]">
+              <div className="glass-strong absolute -bottom-5 left-1/2 flex max-w-[115%] -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full py-2 pl-4 pr-2 shadow-[0_14px_30px_-16px_rgba(30,107,163,0.5)]">
                 <span className="truncate text-[0.8rem] font-semibold text-foreground">{active.name}</span>
                 <span className="rounded-full bg-violet-glow/15 px-2.5 py-1 text-[0.72rem] font-semibold text-violet-soft">
                   {formatAED(active.price)}

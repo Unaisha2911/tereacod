@@ -28,6 +28,8 @@
  * /products/*.jpg placeholder photography.
  */
 
+import { withStructuredDescription } from "./product-description-blocks";
+
 export interface CatalogSeedBrand {
   id: string;
   slug: string;
@@ -164,7 +166,11 @@ function deviceSpecs(model: string, battery: string, box: string): CatalogSeedSp
   ];
 }
 
-export const CATALOG_SEED_PRODUCTS: CatalogSeedProduct[] = [
+/* -------------------------------------------------------------------------- */
+/*  RAW product records — the exported CATALOG_SEED_PRODUCTS below wraps      */
+/*  these with the structured description blocks (see the bottom of file).    */
+/* -------------------------------------------------------------------------- */
+const RAW_CATALOG_SEED_PRODUCTS: CatalogSeedProduct[] = [
   /* ------------------------------- TEREA sticks ------------------------------ */
   {
     id: "prd_seed_amber",
@@ -697,3 +703,15 @@ export const CATALOG_SEED_PRODUCTS: CatalogSeedProduct[] = [
     related: ["iqos-iluma-one", "iqos-iluma-standard", "terea-black-menthol"],
   },
 ];
+
+/**
+ * Exported seed products carry the STRUCTURED description (prose intro +
+ * tasting notes / key features + pack & delivery bullets) composed by
+ * withStructuredDescription — the product page renders Description through
+ * RichText, so fresh seeds demonstrate the full formatting out of the box.
+ */
+export const CATALOG_SEED_PRODUCTS: CatalogSeedProduct[] =
+  RAW_CATALOG_SEED_PRODUCTS.map((p) => ({
+    ...p,
+    description: withStructuredDescription(p),
+  }));

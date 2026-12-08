@@ -34,7 +34,7 @@ export function HeroSearch() {
         onSubmit={onSubmit}
         role="search"
         aria-label="Search the TereaCOD catalog"
-        className="glass-strong flex items-center gap-2 rounded-full p-2 pl-5 shadow-[0_18px_44px_-20px_rgba(23,68,105,0.4)]"
+        className="glass-strong flex items-center gap-2 rounded-full p-2 pl-5 shadow-[0_18px_44px_-20px_rgba(30,107,163,0.4)]"
       >
         <Search className="size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
         <input
@@ -62,7 +62,7 @@ export function HeroSearch() {
           <li key={link.label}>
             <Link
               href={link.href}
-              className="inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-4 py-2 text-[0.78rem] font-medium text-muted-foreground shadow-[0_6px_18px_-10px_rgba(23,68,105,0.35)] backdrop-blur transition-colors hover:border-violet-glow/45 hover:text-foreground"
+              className="inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-4 py-2 text-[0.78rem] font-medium text-muted-foreground shadow-[0_6px_18px_-10px_rgba(30,107,163,0.35)] backdrop-blur transition-colors hover:border-violet-glow/45 hover:text-foreground"
             >
               <link.icon className="size-3.5 text-violet-soft" aria-hidden="true" />
               {link.label}

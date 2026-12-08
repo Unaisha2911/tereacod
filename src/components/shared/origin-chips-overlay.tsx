@@ -63,7 +63,7 @@ export function OriginChipsOverlay({
     return (
       <div className={cn("flex flex-wrap gap-1.5", className)}>
         <span
-          className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-white/90 px-2.5 py-1 text-[0.65rem] font-semibold text-foreground shadow-[0_2px_8px_-4px_rgba(23,68,105,0.3)] backdrop-blur-sm"
+          className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-white/90 px-2.5 py-1 text-[0.65rem] font-semibold text-foreground shadow-[0_2px_8px_-4px_rgba(30,107,163,0.3)] backdrop-blur-sm"
           title={`Origin: ${line.label}`}
         >
           <CountryFlag code={line.flagCode} className="w-[1.05rem]" />
@@ -84,7 +84,7 @@ export function OriginChipsOverlay({
             aria-label={`See all ${lines.length} origins and prices of ${productName}`}
             title={`See all origins — ${lines.map((line) => line.label).join(", ")}`}
             className={cn(
-              "relative inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-line-strong bg-white/90 px-2.5 py-1 text-[0.65rem] font-semibold text-foreground shadow-[0_2px_8px_-4px_rgba(23,68,105,0.3)] backdrop-blur-sm transition-colors",
+              "relative inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-line-strong bg-white/90 px-2.5 py-1 text-[0.65rem] font-semibold text-foreground shadow-[0_2px_8px_-4px_rgba(30,107,163,0.3)] backdrop-blur-sm transition-colors",
               "hover:border-violet-glow/60 hover:text-violet-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-glow/60",
               // Expanded invisible hit-area keeps the chip visual while
               // giving thumbs a proper touch target (same pattern as the

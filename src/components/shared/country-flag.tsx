@@ -37,7 +37,7 @@ export function CountryFlag({
       decoding="async"
       draggable={false}
       className={cn(
-        "inline-block aspect-[4/3] w-4 rounded-[3px] object-cover shadow-[0_0_0_1px_rgba(23,68,105,0.18)]",
+        "inline-block aspect-[4/3] w-4 rounded-[3px] object-cover shadow-[0_0_0_1px_rgba(30,107,163,0.18)]",
         className
       )}
     />

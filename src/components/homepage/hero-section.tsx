@@ -135,7 +135,7 @@ export function HeroSection({ FEATURED_ITEMS }: { FEATURED_ITEMS: CatalogCardIte
             {HERO_FEATURE_CHIPS.map((chip) => (
               <div
                 key={chip.label}
-                className={`anim-float absolute ${chip.pos} hidden items-center gap-2 rounded-full border border-line bg-white/85 px-4 py-2.5 text-[0.72rem] font-semibold text-foreground shadow-[0_10px_28px_-14px_rgba(23,68,105,0.35)] backdrop-blur xl:flex`}
+                className={`anim-float absolute ${chip.pos} hidden items-center gap-2 rounded-full border border-line bg-white/85 px-4 py-2.5 text-[0.72rem] font-semibold text-foreground shadow-[0_10px_28px_-14px_rgba(30,107,163,0.35)] backdrop-blur xl:flex`}
                 style={{ ["--dur" as string]: chip.dur, animationDelay: chip.delay }}
               >
                 <chip.icon className={`size-3.5 shrink-0 ${chip.tone}`} aria-hidden="true" />

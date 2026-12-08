@@ -31,7 +31,7 @@ export function SafetySection() {
     <SectionContainer spacing="default" className="border-y border-line bg-muted/60">
       <section aria-labelledby="safety-heading">
         <RevealSection>
-          <div className="relative overflow-hidden rounded-3xl border border-line bg-card p-8 shadow-[0_8px_30px_-18px_rgba(23,68,105,0.22)] sm:p-10">
+          <div className="relative overflow-hidden rounded-3xl border border-line bg-card p-8 shadow-[0_8px_30px_-18px_rgba(30,107,163,0.22)] sm:p-10">
             <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-warning/30" />
             <div className="flex items-start gap-5">
               <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-warning/30 bg-warning/10 text-warning">

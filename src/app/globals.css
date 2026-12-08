@@ -448,7 +448,7 @@ html.age-gate-locked .age-gate {
   border: 1px solid var(--line-strong, rgb(20 49 74 / 0.2));
   background: color-mix(in srgb, var(--bg-1, #ffffff) 94%, transparent);
   box-shadow:
-    0 30px 90px rgba(23, 68, 105, 0.22);
+    0 30px 90px rgba(30, 107, 163, 0.22);
   padding: 2.25rem 1.75rem;
   /* Card rises into the faded backdrop; opacity/transform only. */
   animation: age-gate-card-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;

@@ -79,7 +79,7 @@ export function ItemGallery({
                 <span className="text-meta uppercase tracking-[0.16em]">Image unavailable</span>
               </span>
             )}
-            <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-2 text-[0.72rem] font-medium text-foreground shadow-[0_4px_14px_-6px_rgba(23,68,105,0.35)] backdrop-blur-md transition-colors group-hover:bg-white" aria-hidden="true">
+            <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-2 text-[0.72rem] font-medium text-foreground shadow-[0_4px_14px_-6px_rgba(30,107,163,0.35)] backdrop-blur-md transition-colors group-hover:bg-white" aria-hidden="true">
               <ZoomIn className="size-3.5" />
               Zoom
             </span>

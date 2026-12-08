@@ -242,7 +242,7 @@ export function SearchView({ initialCategories = [] }: { initialCategories?: Cat
         {/* Suggestions popover — white glass card on the sky canvas with a
             soft blue-tinted shadow (no heavy black drop). */}
         {suggestionsVisible && (
-          <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-line bg-popover shadow-[0_18px_44px_-16px_rgba(23,68,105,0.28)]">
+          <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-line bg-popover shadow-[0_18px_44px_-16px_rgba(30,107,163,0.28)]">
             <p className="px-4 pb-1 pt-3 text-label font-medium uppercase tracking-[0.16em] text-muted-foreground">
               Suggestions
             </p>

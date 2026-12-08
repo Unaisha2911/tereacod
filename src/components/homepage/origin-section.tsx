@@ -78,7 +78,7 @@ export function OriginSection({ COUNTS }: { COUNTS: Record<string, number> }) {
                       href={`/origin/${line.slug}`}
                       aria-label={`TEREA ${line.label} origin line — ${count} ${count === 1 ? "product" : "products"} listed`}
                       className={cn(
-                        "group/card relative flex h-60 w-44 flex-col justify-between overflow-hidden rounded-2xl border border-line bg-gradient-to-b p-5 shadow-[0_8px_30px_-18px_rgba(23,68,105,0.25)] transition-[border-color,box-shadow] duration-300 hover:border-violet-glow/45 hover:shadow-[0_14px_36px_-16px_rgba(23,68,105,0.3)] sm:w-48",
+                        "group/card relative flex h-60 w-44 flex-col justify-between overflow-hidden rounded-2xl border border-line bg-gradient-to-b p-5 shadow-[0_8px_30px_-18px_rgba(30,107,163,0.25)] transition-[border-color,box-shadow] duration-300 hover:border-violet-glow/45 hover:shadow-[0_14px_36px_-16px_rgba(30,107,163,0.3)] sm:w-48",
                         CARD_WASHES[index % CARD_WASHES.length]
                       )}
                     >
@@ -91,7 +91,7 @@ export function OriginSection({ COUNTS }: { COUNTS: Record<string, number> }) {
                       >
                         <CountryFlag
                           code={line.flagCode}
-                          className="w-16 rounded-lg shadow-[0_0_0_1px_rgba(23,68,105,0.22),0_10px_24px_-12px_rgba(23,68,105,0.45)]"
+                          className="w-16 rounded-lg shadow-[0_0_0_1px_rgba(30,107,163,0.22),0_10px_24px_-12px_rgba(30,107,163,0.45)]"
                         />
                       </span>
 

@@ -73,7 +73,7 @@ export function CategorySection({ CATEGORIES }: { CATEGORIES: CatalogCategory[] 
                 key={category.id}
                 href={`/collections/${category.slug}`}
                 aria-label={`${category.name} — ${category.itemCount} ${category.itemCount === 1 ? "product" : "products"}`}
-                className="group/card relative flex flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-[0_8px_30px_-18px_rgba(23,68,105,0.25)] transition-[border-color,box-shadow] duration-300 hover:border-violet-glow/45 hover:shadow-[0_14px_36px_-16px_rgba(23,68,105,0.3)]"
+                className="group/card relative flex flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-[0_8px_30px_-18px_rgba(30,107,163,0.25)] transition-[border-color,box-shadow] duration-300 hover:border-violet-glow/45 hover:shadow-[0_14px_36px_-16px_rgba(30,107,163,0.3)]"
               >
                 <div className="relative h-44 w-full overflow-hidden sm:h-48">
                   {category.image ? (

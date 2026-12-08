@@ -7,7 +7,6 @@ import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { CatalogBrowser } from "@/components/shared/catalog-browser";
 import { toCardItems } from "@/lib/catalog-card";
 import { SeoContent } from "@/components/shared/seo-content";
-import { CountryFlag } from "@/components/shared/country-flag";
 import { getCategoryBySlugRepo } from "@/server/data";
 import { listProducts } from "@/server/repos/catalog";
 import { ORIGIN_LINES } from "@/lib/catalog-origin";
@@ -73,9 +72,12 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
 
 /** Collection detail — every stocked product on one category shelf.
  *
- *  Listing UX: origin-line LINK chips (each opens the line's dedicated
- *  /origin/<slug> page pre-combined with this collection via ?collection)
- *  + sort + a 16-per-batch "Load more" grid (no numbered pagination).
+ *  Listing UX: ONE origin filter row (the CatalogBrowser's chips — the
+ *  former static header copy of the same chips was duplicate UI) + sort
+ *  + a 16-per-batch "Load more" grid (no numbered pagination). The
+ *  collection description renders BELOW the product shelf (it used to
+ *  sit in the header and push the grid below the fold) — products lead
+ *  the page, editorial copy follows.
  *  SEO: ItemList JSON-LD up top, keyword-rich editorial copy below the
  *  Load more control, plus origin landing-page links so crawlers can
  *  reach /origin/* from every shelf. */
@@ -117,31 +119,11 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
         <header className="max-w-2xl pb-8 pt-8">
           <p className="text-label font-medium uppercase tracking-[0.22em] text-violet-soft">Shop collection</p>
           <h1 className="pt-3 text-h1 font-bold">{category.name}</h1>
-          <p className="pt-4 text-lead text-muted-foreground">{category.longDescription ?? category.description}</p>
           <div className="flex flex-wrap items-center gap-2 pt-6">
             <span className="inline-flex min-h-9 items-center rounded-full border border-line bg-elevated/45 px-3.5 text-[0.8rem] text-muted-foreground">
               {shelf.total} {shelf.total === 1 ? "product" : "products"}
             </span>
-            <span className="inline-flex min-h-9 items-center rounded-full border border-line bg-elevated/45 px-3.5 text-[0.8rem] text-muted-foreground">
-              Multiple origin lines
-            </span>
           </div>
-          {/* Origin landing pages — crawlable facet links from every shelf.
-              Each link carries THIS collection (?collection=…) so the
-              origin page opens as the combined collection × origin view. */}
-          <nav aria-label="Shop by origin line" className="flex flex-wrap items-center gap-2 pt-4">
-            <span className="text-[0.78rem] uppercase tracking-[0.14em] text-muted-foreground">Origin lines</span>
-            {ORIGIN_LINES.map((line) => (
-              <Link
-                key={line.slug}
-                href={`/origin/${line.slug}?collection=${category.slug}`}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-[0.8rem] text-muted-foreground transition-colors hover:border-violet-glow/50 hover:text-foreground"
-              >
-                <CountryFlag code={line.flagCode} className="w-[1.05rem]" />
-                {line.chipLabel}
-              </Link>
-            ))}
-          </nav>
         </header>
 
         <CatalogBrowser
@@ -153,6 +135,22 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
           emptyTitle="Nothing in this collection yet"
           emptyBody="New records are added as their documentation completes. Explore the full range in the meantime."
         />
+
+        {/* Collection description — lives BELOW the product shelf (moved out
+            of the header, which pushed the grid below the fold). */}
+        <section
+          aria-label={`About the ${category.name} collection`}
+          className="mt-16 border-t border-line pt-10"
+        >
+          <div className="max-w-3xl">
+            <h2 className="font-display text-h3 font-semibold text-foreground">
+              About the {category.name} collection
+            </h2>
+            <p className="mt-4 text-[0.95rem] leading-relaxed text-muted-foreground">
+              {category.longDescription ?? category.description}
+            </p>
+          </div>
+        </section>
 
         <SeoContent
           title={`${category.name} delivered across the UAE`}

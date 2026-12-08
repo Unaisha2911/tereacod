@@ -77,7 +77,7 @@ export function TrustSection() {
           <div className="grid gap-4 sm:grid-cols-2">
             {TRUST_ITEMS.map((entry, index) => (
               <RevealSection key={entry.title} delay={0.05 + index * 0.05}>
-                <div className="flex h-full items-start gap-4 rounded-2xl border border-line bg-card p-5 shadow-[0_8px_30px_-18px_rgba(23,68,105,0.25)] transition-[border-color] duration-300 hover:border-violet-glow/40 sm:p-6">
+                <div className="flex h-full items-start gap-4 rounded-2xl border border-line bg-card p-5 shadow-[0_8px_30px_-18px_rgba(30,107,163,0.25)] transition-[border-color] duration-300 hover:border-violet-glow/40 sm:p-6">
                   <span
                     className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${entry.tone}`}
                     aria-hidden="true"

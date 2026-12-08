@@ -116,7 +116,7 @@ export const ItemCard = memo(function ItemCard({
   return (
     <CardSurface
       as="article"
-      className="h-full rounded-2xl border border-line bg-card shadow-[0_2px_12px_-6px_rgba(23,68,105,0.12)] transition-[border-color,box-shadow] duration-300 hover:border-violet-glow/35 hover:shadow-[0_10px_28px_-14px_rgba(23,68,105,0.25)]"
+      className="h-full rounded-2xl border border-line bg-card shadow-[0_2px_12px_-6px_rgba(30,107,163,0.12)] transition-[border-color,box-shadow] duration-300 hover:border-violet-glow/35 hover:shadow-[0_10px_28px_-14px_rgba(30,107,163,0.25)]"
     >
       <motion.div
         whileHover={reduced ? undefined : { y: -4 }}

@@ -85,7 +85,7 @@ export function SiteHeader({
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-colors duration-500",
-        scrolled ? "glass-strong shadow-[0_10px_36px_-14px_rgba(23,68,105,0.28)]" : "bg-transparent"
+        scrolled ? "glass-strong shadow-[0_10px_36px_-14px_rgba(30,107,163,0.28)]" : "bg-transparent"
       )}
       style={!scrolled ? { borderBottom: "1px solid transparent" } : undefined}
     >

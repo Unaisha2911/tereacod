@@ -6,6 +6,7 @@ import { PageContainer } from "@/components/layout/page-container";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/layout/breadcrumbs";
 import { InformationAccordion, type AccordionPanel } from "@/components/shared/information-accordion";
 import { SpecificationList } from "@/components/shared/specification-list";
+import { RichText, leadParagraph } from "@/components/shared/rich-text";
 import { ItemGrid } from "@/components/shared/item-grid";
 import { toCardItems } from "@/lib/catalog-card";
 import { originChipDataForItem, originVariantIdForSlug } from "@/lib/catalog-origin";
@@ -90,12 +91,12 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     : [{ url: siteUrl("/og-image.jpg"), alt: `TereaCOD — ${item.name}` }];
   return {
     title: `${item.name} — ${item.tagline}`,
-    description: item.description,
+    description: leadParagraph(item.description),
     keywords: [item.name, item.brand, `${item.name} UAE`, `${item.brand} Dubai`, "buy terea online uae", "terea delivery uae"],
     ...canonical(`/products/${item.slug}`),
     openGraph: {
       title: `${item.name} — ${item.tagline}`,
-      description: item.description,
+      description: leadParagraph(item.description),
       url: siteUrl(`/products/${item.slug}`),
       type: "website",
       siteName: "TereaCOD",
@@ -105,7 +106,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     twitter: {
       card: "summary_large_image",
       title: `${item.name} — ${item.tagline}`,
-      description: item.description,
+      description: leadParagraph(item.description),
       images: ogImages.map((image) => image.url),
     },
   };
@@ -162,7 +163,15 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
     {
       id: "description",
       title: "Description",
-      content: <p>{item.description}</p>,
+      // RichText restores the author's formatting: blank lines become
+      // paragraphs, "- " lines become bullet lists, "1. " numbered lists,
+      // single breaks stay breaks (the old single <p> flattened it all).
+      content: (
+        <RichText
+          text={item.description}
+          className="space-y-3 text-[0.92rem] leading-relaxed text-muted-foreground"
+        />
+      ),
     },
     // Specifications render ONLY when authored — on every viewport, expanded
     // directly below the Description panel (mobile order: description → spec).

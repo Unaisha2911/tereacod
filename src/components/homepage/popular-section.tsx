@@ -9,8 +9,11 @@ import type { CatalogCardItem } from "@/lib/catalog-card";
 /**
  * PopularSection — the reference design's "Most Popular Choices" band:
  * a light brand panel with the storefront copy on the left and a
- * horizontally scrollable shelf of featured catalog cards on the right,
- * steered by round prev/next steppers (4 cards visible on desktop).
+ * horizontally scrollable shelf of catalog cards on the right, steered
+ * by round prev/next steppers (4 cards visible on desktop).
+ *
+ * The shelf carries the WHOLE TEREA range (the homepage queries the
+ * terea brand page at its 48-cap) — not just the featured few.
  *
  * Items arrive server-projected (listProducts featured page) — the band
  * renders live DB data and every card keeps its full quick-add / save
@@ -40,7 +43,7 @@ export function PopularSection({ ITEMS }: { ITEMS: CatalogCardItem[] }) {
           <div>
             <p className="flex items-center gap-3 text-label font-medium uppercase tracking-[0.24em] text-violet-soft">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-violet-glow/80" />
-              Bestsellers
+              The TEREA range
             </p>
             <h2
               id="popular-heading"
@@ -49,15 +52,15 @@ export function PopularSection({ ITEMS }: { ITEMS: CatalogCardItem[] }) {
               Most Popular <span className="text-violet">Choices</span>
             </h2>
             <p className="mt-4 max-w-sm text-[0.95rem] leading-relaxed text-muted-foreground">
-              Trusted by thousands across the UAE — the TEREA lines customers
-              reorder week after week, priced in AED and dispatched the same
-              day from Dubai.
+              The complete TEREA lineup — every flavour and origin line we
+              stock, customer favourites first. Priced in AED and dispatched
+              the same day from Dubai.
             </p>
             <Link
-              href="/discover"
+              href="/brand/terea"
               className="mt-7 inline-flex items-center gap-2 rounded-full bg-[var(--violet)] px-6 py-3 text-sm font-semibold uppercase tracking-[0.08em] text-white transition-transform hover:-translate-y-0.5 hover:bg-[var(--violet-soft)]"
             >
-              Shop Bestsellers
+              Shop all TEREA
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>

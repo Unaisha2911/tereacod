@@ -5,6 +5,7 @@ import { PopularSection } from "@/components/homepage/popular-section";
 import { NewArrivalsBanner } from "@/components/homepage/new-arrivals-banner";
 import { CategorySection } from "@/components/homepage/category-section";
 import { FlavourSection } from "@/components/homepage/flavour-section";
+import { CollectionShowcase } from "@/components/homepage/collection-showcase";
 import { BrandSection } from "@/components/homepage/brand-section";
 import { FreeDeliveryStrip } from "@/components/homepage/free-delivery-strip";
 import { TrustSection } from "@/components/homepage/trust-section";
@@ -55,24 +56,27 @@ export const metadata: Metadata = {
  *
  *   hero (featured carousel + search + quick links)
  *   → origins (Discover Our Origins, live counts)
- *   → most popular choices (featured band + shelf)
+ *   → most popular choices (the FULL TEREA shelf)
  *   → new arrivals banner (isNew products)
  *   → categories (photo cards)
  *   → flavours (DB-derived flavour families)
- *   → brands (brand wall, live counts)
+ *   → collections (Shop the Collections cards)
+ *   → brand wall (Authentic TEREA. One shop., live counts)
  *   → free delivery strip (delivery config from settings)
  *   → why TereaCOD (assurances) → company facts → support
  *
  * Shell chrome (header, footer, bottom nav, age gate) comes from the
  * (site) layout — untouched by this redesign.
  *
- * PERF BUDGET: two bounded list pages (featured 8 / newest 8) + cached
- * taxonomy counts + settings — no full-catalog hydration on this path.
+ * PERF BUDGET: three bounded list pages (featured 8 / newest 8 / the TEREA
+ * shelf) + cached taxonomy counts + settings — no full-catalog hydration
+ * on this path.
  */
 export default async function HomePage() {
   const [
     featuredPage,
     newestPage,
+    tereaPage,
     categories,
     brands,
     brandCounts,
@@ -85,6 +89,10 @@ export default async function HomePage() {
   ] = await Promise.all([
     listProducts({ sort: "featured", pageSize: 8 }),
     listProducts({ sort: "newest", pageSize: 8 }),
+    // The Most Popular Choices shelf carries the WHOLE TEREA brand range
+    // (not just the featured 8) — the reference storefront lists every
+    // stick there. Bounded by the repo's 48-per-page cap.
+    listProducts({ brandSlug: "terea", sort: "featured", pageSize: 48 }),
     getCategories(),
     getBrands(),
     getBrandItemCounts(),
@@ -99,19 +107,20 @@ export default async function HomePage() {
   // Server-side card projections — the client payload carries only what the
   // sections render (never the full catalog).
   const featuredItems = toCardItems(featuredPage.items);
+  const tereaItems = toCardItems(tereaPage.items);
   const newItems = toCardItems(newestPage.items.filter((item) => item.isNew)).slice(0, 3);
 
   return (
     <>
-      {/* ItemList rich result — mirrors the popular shelf rendered below. */}
-      <JsonLd data={itemListJsonLd(featuredItems, "Most popular TEREA sticks — TereaCOD UAE")} />
+      {/* ItemList rich result — mirrors the TEREA shelf rendered below. */}
+      <JsonLd data={itemListJsonLd(tereaItems, "The TEREA range — TereaCOD UAE")} />
 
       <HeroSection FEATURED_ITEMS={featuredItems} />
 
       <OriginSection COUNTS={originCounts} />
 
       <SectionContainer spacing="default">
-        <PopularSection ITEMS={featuredItems.slice(0, 8)} />
+        <PopularSection ITEMS={tereaItems} />
       </SectionContainer>
 
       <SectionContainer spacing="default">
@@ -123,6 +132,8 @@ export default async function HomePage() {
       <SectionContainer spacing="default">
         <FlavourSection FLAVOURS={flavours} />
       </SectionContainer>
+
+      <CollectionShowcase CATEGORIES={categories} />
 
       <BrandSection BRANDS={brands} ITEM_COUNTS={brandCounts} />
 
