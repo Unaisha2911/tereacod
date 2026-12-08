@@ -13,7 +13,7 @@
   "scripts": {
     "dev": "next dev -p 3000 2>&1 | tee dev.log",
     "build": "opennextjs-cloudflare build",
-    "build:next": "bun run db:ensure && next build",
+    "build:next": "next build",
     "start": "cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/ && NODE_ENV=production bun .next/standalone/server.js 2>&1 | tee server.log",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -31,7 +31,6 @@
     "admin:password:set": "bun scripts/admin-password.ts set",
     "admin:password:set:remote": "bun scripts/admin-password.ts set && bunx wrangler d1 execute DB --remote --file db/set-admin-password.sql",
     "cf:build": "opennextjs-cloudflare build",
-    "db:ensure": "bun scripts/ensure-build-db.ts",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf:typegen": "bunx wrangler types",

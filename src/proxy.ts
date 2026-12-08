@@ -63,8 +63,13 @@ const FILL_HEADER = "x-terea-html-cache-fill";
  * longer ships (the stale-asset window would otherwise last HTML_MAX_AGE_S).
  * Content-only changes (admin edits) need NO bump — the serve-stale-while-
  * revalidate scheme below refreshes entries on its own.
+ *
+ * v3-dynamic: reverted the (site) layout to force-dynamic (ISR bake froze
+ * the storefront on build-machine seed content — admin/D1 edits never
+ * surfaced). Old v2-isr colo entries are unreachable under this key, so
+ * no visitor can be served the frozen seed HTML after this deploy.
  */
-const HTML_CACHE_VERSION = "v2-isr";
+const HTML_CACHE_VERSION = "v3-dynamic";
 /**
  * SOFT freshness window (seconds): entries younger than this are served
  * as-is to every visitor. Entries OLDER than this are still served — but
