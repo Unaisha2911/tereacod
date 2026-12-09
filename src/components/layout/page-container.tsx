@@ -26,10 +26,19 @@ export function PageContainer({ children, className, width = "default" }: {
 export function SectionContainer({ children, className, spacing = "default" }: {
   children: React.ReactNode;
   className?: string;
-  spacing?: "sm" | "default" | "lg";
+  spacing?: "sm" | "compact" | "default" | "lg";
 }) {
   return (
-    <section className={cn("relative px-4 sm:px-6 lg:px-8", spacing === "sm" && "py-10", spacing === "default" && "py-16 sm:py-20", spacing === "lg" && "py-24 sm:py-32", className)}>
+    <section className={cn(
+      "relative px-4 sm:px-6 lg:px-8",
+      spacing === "sm" && "py-10",
+      // Homepage rhythm — the stacked brand panels carry their own generous
+      // internal padding, so the gaps between them can breathe tighter.
+      spacing === "compact" && "py-10 sm:py-14",
+      spacing === "default" && "py-16 sm:py-20",
+      spacing === "lg" && "py-24 sm:py-32",
+      className
+    )}>
       {children}
     </section>
   );

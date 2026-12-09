@@ -51,17 +51,19 @@ export function FlavourSection({ FLAVOURS }: { FLAVOURS: FlavourFamily[] }) {
               </Link>
             </div>
 
-            {/* Swatch chips */}
+            {/* Swatch chips — a 3-per-row grid on phones (flex-wrap from
+                sm:) so every phone width shows exactly three families per
+                row instead of reflowing to two. */}
             {FLAVOURS.length > 0 ? (
               <ul
                 aria-label="TEREA flavour families"
-                className="flex flex-wrap justify-center gap-x-6 gap-y-7 sm:justify-start sm:gap-x-8"
+                className="grid grid-cols-3 items-start justify-items-center gap-x-2 gap-y-6 sm:flex sm:flex-wrap sm:justify-start sm:gap-x-8 sm:gap-y-7"
               >
                 {FLAVOURS.map((flavour) => (
                   <li key={flavour.label}>
                     <Link
                       href={`/search?q=${encodeURIComponent(flavour.label)}`}
-                      className="group flex w-20 flex-col items-center gap-2 sm:w-24"
+                      className="group flex w-20 max-w-full flex-col items-center gap-2 sm:w-24"
                       aria-label={`${flavour.label} flavour — ${flavour.count} ${flavour.count === 1 ? "product" : "products"}`}
                     >
                       <span className="relative inline-flex size-16 items-center justify-center rounded-full border border-line bg-white p-1.5 shadow-[0_6px_16px_-10px_rgba(23,89,140,0.45)] transition-transform duration-300 group-hover:scale-110 sm:size-[4.75rem]">

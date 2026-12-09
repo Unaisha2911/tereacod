@@ -37,7 +37,7 @@ const CARD_WASHES = [
  */
 export function OriginSection({ COUNTS }: { COUNTS: Record<string, number> }) {
   return (
-    <SectionContainer spacing="lg">
+    <SectionContainer spacing="compact">
       <section id="origins" aria-labelledby="origin-heading" className="relative z-10 scroll-mt-28">
         <div className="grid gap-10 lg:grid-cols-[0.42fr_0.58fr] lg:items-end lg:gap-12">
           {/* Left heading rail — sticky on desktop like the reference layout. */}

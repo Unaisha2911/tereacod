@@ -28,7 +28,7 @@ const HERO_FEATURE_CHIPS = [
 /**
  * HeroSection — the reference storefront's opener, redrawn in the TereaCOD
  * sky-blue brand system:
- *   eyebrow badge → "Elevate Your Experience" display headline → lead copy
+ *   eyebrow badge → "Instant Terea Delivery in UAE" display headline → lead
  *   → CTAs → featured-product stage (HeroShowcase carousel, items from the
  *   live catalog) → the floating search pill with quick-entry links
  *   overlapping the hero's rounded bottom edge.
@@ -76,8 +76,8 @@ export function HeroSection({
               className="hero-rise mt-7 text-hero-neon font-neon font-bold uppercase"
               style={{ ["--d" as string]: "0.08s" }}
             >
-              <span className="block text-foreground">Elevate Your</span>
-              <span className="block text-gradient-violet">Experience</span>
+              <span className="block text-foreground">Instant Terea</span>
+              <span className="block text-gradient-violet">Delivery in UAE</span>
               {/* Keyword reinforcement for crawlers — visible heading stays flat. */}
               <span className="sr-only">
                 TereaCOD — TEREA delivery across the UAE. Buy authentic TEREA heated tobacco sticks for IQOS ILUMA online with cash or card on delivery.

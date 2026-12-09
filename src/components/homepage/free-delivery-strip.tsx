@@ -27,7 +27,8 @@ function DubaiSkyline() {
  * FreeDeliveryStrip — the reference's delivery-promise band: truck icon,
  * the live free-delivery threshold from the store's delivery settings
  * (KV-backed, admin-configurable — falls back to AED 300) and the
- * city-skyline silhouette. One promise, one line, on a light panel.
+ * city-skyline silhouette. One promise, one line, on a muted panel —
+ * the same surface the footer's Restricted-products notice sits on.
  *
  * Server component — entrance through the shared RevealSection.
  */
@@ -37,7 +38,9 @@ export function FreeDeliveryStrip({ THRESHOLD_FILS }: { THRESHOLD_FILS: number }
   return (
     <section aria-label="Delivery promise" className="relative z-10">
       <RevealSection>
-        <div className="relative mx-auto w-full max-w-[88rem] overflow-hidden rounded-[2rem] border border-line bg-[linear-gradient(120deg,var(--bg-1)_0%,var(--bg-2)_62%,var(--bg-3)_115%)] px-5 py-7 sm:rounded-[2.5rem] sm:px-10">
+        {/* bg-muted — the footer Restricted-products surface, so the
+            promise band and the compliance band read as one system. */}
+        <div className="relative mx-auto w-full max-w-[88rem] overflow-hidden rounded-[2rem] border border-line bg-muted px-5 py-7 sm:rounded-[2.5rem] sm:px-10">
           <DubaiSkyline />
           <div className="relative flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:text-left">
             <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-5">

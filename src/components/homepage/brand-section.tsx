@@ -21,11 +21,11 @@ const BRAND_HOVER: Record<Brand["accent"], string> = {
  * ("Authentic TEREA." + accent "One shop."), a short authenticity
  * paragraph and two pill CTAs (All brands → / Shop collections).
  *
- * Right: a 3-column grid of small cards — brand logo (DB-driven via
- * brands.logo_media_id, wordmark fallback), uppercase brand name and the
- * live published product count. Tiles are LIVE brand records, so the wall
- * grows and re-counts itself as the admin adds brands. Each card links to
- * its crawlable /brand/<slug> landing page.
+ * Right: a 2-tiles-per-phone-row / 3-column desktop grid of small cards —
+ * brand logo (DB-driven via brands.logo_media_id, wordmark fallback),
+ * uppercase brand name and the live published product count. Tiles are
+ * LIVE brand records, so the wall grows and re-counts itself as the admin
+ * adds brands. Each card links to its crawlable /brand/<slug> landing page.
  *
  * Server component — entrance through the shared RevealSection.
  */
@@ -37,7 +37,7 @@ export function BrandSection({
   ITEM_COUNTS: Record<string, number>;
 }) {
   return (
-    <SectionContainer spacing="lg">
+    <SectionContainer spacing="compact">
       <section aria-labelledby="brands-heading" className="relative z-10">
         <RevealSection>
           <div className="rounded-[2rem] border border-line bg-card px-5 py-8 shadow-[0_20px_50px_-34px_rgba(30,107,163,0.45)] sm:rounded-[2.5rem] sm:px-10 sm:py-12">
@@ -76,13 +76,14 @@ export function BrandSection({
                 </div>
               </div>
 
-              {/* Brand cards — compact name + count tiles, reference layout */}
+              {/* Brand cards — compact name + count tiles, reference layout.
+                  2 tiles per phone row so the wall reads as a wall. */}
               {BRANDS.length > 0 ? (
                 <div
                   className={
                     BRANDS.length === 1
                       ? "grid gap-3 sm:grid-cols-2"
-                      : "grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                      : "grid grid-cols-2 gap-3 lg:grid-cols-3"
                   }
                 >
                   {BRANDS.map((brand) => {
@@ -92,7 +93,7 @@ export function BrandSection({
                         key={brand.slug}
                         href={`/brand/${brand.slug}`}
                         aria-label={`${brand.name} — ${count} ${count === 1 ? "product" : "products"} listed`}
-                        className={`group/card flex h-full flex-col justify-between gap-3 rounded-2xl border border-line bg-elevated/60 px-5 py-4 transition-[border-color,box-shadow,background-color] duration-300 hover:bg-card hover:shadow-[0_14px_36px_-22px_rgba(30,107,163,0.4)] ${BRAND_HOVER[brand.accent] ?? BRAND_HOVER.violet}`}
+                        className={`group/card flex h-full flex-col justify-between gap-3 rounded-2xl border border-line bg-elevated/60 px-4 py-3.5 transition-[border-color,box-shadow,background-color] duration-300 hover:bg-card hover:shadow-[0_14px_36px_-22px_rgba(30,107,163,0.4)] sm:px-5 sm:py-4 ${BRAND_HOVER[brand.accent] ?? BRAND_HOVER.violet}`}
                       >
                         {/* Logo plate — DB-driven logo with wordmark fallback
                             (BrandLogo swaps to the wordmark if the media URL

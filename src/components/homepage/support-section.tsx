@@ -28,7 +28,9 @@ export function SupportSection({ SITE_SETTINGS }: { SITE_SETTINGS: SiteSettings 
   const { supportEmail, phone } = SITE_SETTINGS.contact;
 
   return (
-    <SectionContainer spacing="default">
+    // Compact rhythm — this is the homepage's final band (page.tsx renders
+    // SupportSection directly; no outer SectionContainer wrapper).
+    <SectionContainer spacing="compact">
       <section aria-labelledby="support-heading">
         <div className="max-w-2xl">
           <NeonHeading

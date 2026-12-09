@@ -40,7 +40,9 @@ export function ItemGrid({
       initial={reduced ? undefined : "hidden"}
       animate={reduced ? undefined : "visible"}
       className={cn(
-        "grid grid-cols-2 gap-4 sm:gap-5",
+        // Tighter product rhythm (gap-3) keeps a two-column mobile tile
+        // row on-screen with less scrolling between rows.
+        "grid grid-cols-2 gap-3 sm:gap-4",
         columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3",
         "md:grid-cols-3",
         className

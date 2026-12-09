@@ -39,7 +39,7 @@ export function CompanySection({
   ];
 
   return (
-    <SectionContainer spacing="lg">
+    <SectionContainer spacing="compact">
       <section aria-labelledby="company-heading">
         <RevealSection className="max-w-2xl">
           <NeonHeading

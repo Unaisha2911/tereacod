@@ -49,7 +49,7 @@ const TRUST_ITEMS: TrustEntry[] = [
  */
 export function TrustSection() {
   return (
-    <SectionContainer spacing="lg">
+    <SectionContainer spacing="compact">
       <section aria-labelledby="trust-heading" className="relative z-10">
         <div className="grid gap-10 lg:grid-cols-[0.4fr_0.6fr] lg:gap-12">
           {/* Left heading rail */}

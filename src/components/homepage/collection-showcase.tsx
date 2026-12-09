@@ -21,7 +21,7 @@ const padCount = (n: number) => (n > 0 && n < 100 ? String(n).padStart(2, "0") :
  */
 export function CollectionShowcase({ CATEGORIES }: { CATEGORIES: CatalogCategory[] }) {
   return (
-    <SectionContainer spacing="lg">
+    <SectionContainer spacing="compact">
       <section aria-labelledby="collections-heading" className="relative z-10">
         <RevealSection>
           <div className="rounded-[2rem] border border-line bg-[linear-gradient(140deg,var(--bg-1)_0%,var(--bg-2)_55%,var(--bg-3)_115%)] px-5 py-8 shadow-[0_20px_50px_-34px_rgba(30,107,163,0.45)] sm:rounded-[2.5rem] sm:px-10 sm:py-12">

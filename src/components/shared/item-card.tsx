@@ -198,8 +198,11 @@ export const ItemCard = memo(function ItemCard({
           {saved ? <BookmarkCheck className="size-4" aria-hidden="true" /> : <Bookmark className="size-4" aria-hidden="true" />}
         </button>
 
-        <div className="flex flex-1 flex-col gap-2 p-5 sm:p-5">
-          <div className="flex items-center justify-between gap-2">
+        {/* Mobile cards stay scannable — origin, title, price, cart,
+            availability only. Brand + nicotine capsule and the tagline
+            open up from sm: so phones see one compact tile per product. */}
+        <div className="flex flex-1 flex-col gap-2 p-3.5 sm:gap-2 sm:p-5">
+          <div className="hidden items-center justify-between gap-2 sm:flex">
             <span className="text-[0.68rem] font-medium uppercase tracking-[0.18em] text-violet-soft/90">{item.brand}</span>
             {item.nicotineStrength && (
               <span className="rounded-full border border-line px-2 py-0.5 text-[0.62rem] uppercase tracking-wider text-muted-foreground">
@@ -212,7 +215,7 @@ export const ItemCard = memo(function ItemCard({
               {item.name}
             </Link>
           </h3>
-          <p className="line-clamp-2 text-[0.82rem] leading-relaxed text-muted-foreground">{item.tagline}</p>
+          <p className="hidden line-clamp-2 text-[0.82rem] leading-relaxed text-muted-foreground sm:block">{item.tagline}</p>
           <div className="mt-auto space-y-2.5 pt-2">
             {/* Price row + quick-add. Origin-aware: a true range on
                 unfiltered shelves (exact per-line prices live in the

@@ -42,7 +42,7 @@ export function PopularSection({
     const track = trackRef.current;
     if (!track) return;
     const card = track.querySelector("[data-popular-card]");
-    const step = card instanceof HTMLElement ? card.offsetWidth + 14 : 224;
+    const step = card instanceof HTMLElement ? card.offsetWidth + 12 : 224;
     track.scrollBy({ left: direction * step, behavior: "smooth" });
   };
 
@@ -83,7 +83,7 @@ export function PopularSection({
             <div className="min-w-0">
               <div
                 ref={trackRef}
-                className="-mx-1 flex max-w-full snap-x snap-mandatory gap-3.5 overflow-x-auto px-1 pb-3 no-scrollbar"
+                className="-mx-1 flex max-w-full snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-3 no-scrollbar"
                 aria-label="Most popular TEREA products"
               >
                 {ITEMS.map((item) => (

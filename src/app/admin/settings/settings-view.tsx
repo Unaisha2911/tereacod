@@ -124,7 +124,8 @@ export function SettingsView({ settings }: { settings: SiteSettings }) {
   const [defaultDescription, setDefaultDescription] = useState(settings.seo.defaultDescription);
 
   // Delivery & pricing (AED) + feature flags — hydrated from the settings API.
-  const [fees, setFees] = useState<FeeDrafts>({ freeThreshold: "200", standardFee: "25", expressFee: "35" });
+  // Fallback drafts mirror DEFAULT_DELIVERY_CONFIG (AED 300 free threshold).
+  const [fees, setFees] = useState<FeeDrafts>({ freeThreshold: "300", standardFee: "25", expressFee: "35" });
   const [features, setFeatures] = useState<FeatureFlags>({ maintenance: false, checkoutEnabled: true });
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -137,7 +138,7 @@ export function SettingsView({ settings }: { settings: SiteSettings }) {
   // seeds BOTH refs — reading `valuesRef.current` during render to seed the
   // baseline is flagged by the react-hooks refs rule.
   const [initialSnapshot] = useState(() =>
-    snapshot(settings, { freeThreshold: "200", standardFee: "25", expressFee: "35" }, { maintenance: false, checkoutEnabled: true })
+    snapshot(settings, { freeThreshold: "300", standardFee: "25", expressFee: "35" }, { maintenance: false, checkoutEnabled: true })
   );
   const valuesRef = useRef<Array<string | boolean>>(initialSnapshot);
   const baselineRef = useRef<Array<string | boolean>>(initialSnapshot);

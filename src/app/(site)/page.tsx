@@ -154,7 +154,8 @@ export default async function HomePage() {
 
       <OriginSection COUNTS={originCounts} />
 
-      <SectionContainer spacing="default">
+      {/* Compact rhythm between the homepage bands (mobile + desktop). */}
+      <SectionContainer spacing="compact">
         <PopularSection
           ITEMS={popularItems}
           CTA_HREF={hasTerea ? "/brand/terea" : "/discover"}
@@ -162,11 +163,11 @@ export default async function HomePage() {
         />
       </SectionContainer>
 
-      <SectionContainer spacing="default">
+      <SectionContainer spacing="compact">
         <NewArrivalsBanner ITEMS={newItems} NEW_COUNT={newCount} />
       </SectionContainer>
 
-      <SectionContainer spacing="default">
+      <SectionContainer spacing="compact">
         <FlavourSection FLAVOURS={flavours} />
       </SectionContainer>
 
@@ -174,7 +175,7 @@ export default async function HomePage() {
 
       <BrandSection BRANDS={brands} ITEM_COUNTS={brandCounts} />
 
-      <SectionContainer spacing="default">
+      <SectionContainer spacing="compact">
         <FreeDeliveryStrip THRESHOLD_FILS={deliveryConfig.freeThresholdFils} />
       </SectionContainer>
 
@@ -182,9 +183,8 @@ export default async function HomePage() {
 
       <CompanySection PRODUCT_COUNT={productCount} ORIGIN_COUNT={ORIGIN_LINES.length} />
 
-      <SectionContainer spacing="default" className="pb-20 sm:pb-24">
-        <SupportSection SITE_SETTINGS={settings} />
-      </SectionContainer>
+      {/* SupportSection carries its own compact SectionContainer. */}
+      <SupportSection SITE_SETTINGS={settings} />
     </>
   );
 }

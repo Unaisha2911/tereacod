@@ -80,8 +80,10 @@
   --text-hero: clamp(2.85rem, 5.2vw + 1.1rem, 6rem);
   --text-hero--line-height: 1.02;
   --text-hero--letter-spacing: -0.03em;
-  /* Legacy token name; Space Grotesk runs narrow so the clamps read well. */
-  --text-hero-neon: clamp(2.15rem, 4.4vw + 1rem, 4.4rem);
+  /* Legacy token name; Space Grotesk runs narrow so the clamps read well.
+     Tuned for the longer "Delivery in UAE" hero line — one line at every
+     viewport from 320px phones to the 6xl desktop column. */
+  --text-hero-neon: clamp(2.05rem, 3.6vw + 0.95rem, 3.8rem);
   --text-hero-neon--line-height: 1.08;
   --text-hero-neon--letter-spacing: 0.005em;
   --text-h2-neon: clamp(1.4rem, 1.5vw + 0.75rem, 1.9rem);
