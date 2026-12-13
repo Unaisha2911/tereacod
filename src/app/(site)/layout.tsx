@@ -16,22 +16,36 @@ import { hasPermission } from "@/server/rbac";
  * notice instead of storefront pages. Staff keep full access, and the
  * admin console lives outside this layout so it always stays reachable.
  *
- * ISR, not force-dynamic. Each storefront page opts into a `revalidate`
- * window (catalog: 300s, content: 600s, legal: 3600s) — the first request
- * after a deploy renders live (against the real D1/KV binding, NOT the CI
- * build machine's empty db/tereacod.db) and bakes the HTML into the OpenNext
- * R2 incremental cache; every subsequent view in the window serves that
- * cached HTML with ZERO D1/KV reads, which is what keeps busy views inside
- * the Workers CPU budget (the per-view SSR + 38-query homepage fan-out was
- * the root cause of the 1102 "Worker exceeded" errors under burst traffic).
+ * Rendering mode: force-dynamic. Every storefront page renders on EACH
+ * request against the REAL D1/KV binding (not the CI build machine's
+ * db/tereacod.db), so admin/D1 edits surface immediately and there is no
+ * build-time bake of empty/seed HTML.
+ *
+ * WHY NOT ISR (revalidate): a non-dynamic page that exports `revalidate`
+ * with no `force-dynamic` is PRERENDERED AT BUILD TIME by Next.js — the
+ * v4-isr attempt baked the homepage, /discover, /collections and every
+ * content route against the build machine's empty local DB, and that
+ * frozen empty HTML was then served from the OpenNext R2 incremental
+ * cache (the "Featured products appear here as soon as the first drop
+ * lands" regression). `generateStaticParams() { return [] }` only prevents
+ * build-bake for DYNAMIC [slug] routes — it does nothing for non-dynamic
+ * pages, which is why v4-isr's premise was wrong. force-dynamic is the
+ * only reliable way to keep non-dynamic pages off the build/prerender path.
+ *
+ * CPU budget: the proxy.ts R2 HTML cache (HTML_SOFT_TTL_S) bounds SSR to
+ * roughly one render per URL per colo per soft-TTL window — force-dynamic
+ * does NOT mean one render per view. That cache (not Next.js ISR) is what
+ * keeps busy views inside the Workers CPU budget and prevents the 1102
+ * "Worker exceeded" errors under burst traffic.
  *
  * The maintenance branch below calls `getCurrentIdentity()` (cookies) ONLY
- * when the flag is on, so the normal path stays ISR-cacheable and flips to
- * dynamic automatically when maintenance is toggled — exactly the desired
- * behaviour. Admin writes call revalidatePath so edits surface without
- * waiting for the window.
+ * when the flag is on, so the normal path stays cacheable at the proxy
+ * layer. The per-page `revalidate` exports on catalog routes are now inert
+ * (force-dynamic overrides revalidate). Admin writes call revalidatePath
+ * so edits surface without waiting for a window.
  */
 
+export const dynamic = "force-dynamic";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   // Flags gate EVERY page render. A transient KV failure must never abort
