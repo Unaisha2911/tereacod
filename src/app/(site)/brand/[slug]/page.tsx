@@ -14,13 +14,27 @@ import { ORIGIN_LINES } from "@/lib/catalog-origin";
 import { breadcrumbJsonLd, canonical, itemListJsonLd, JsonLd, metaDescription, siteUrl } from "@/lib/seo";
 import type { Brand } from "@/types";
 
+/** ISR (catalog) — prerender on first request against the real D1/KV
+ *  binding (NOT the CI build DB), then revalidate every 300s via the
+ *  OpenNext R2 incremental cache. Cached views serve with ZERO D1/KV
+ *  reads — what keeps busy pages inside the Workers CPU budget. Admin
+ *  writes call revalidatePath so edits surface without the window. */
+export const revalidate = 300;
+
 interface BrandPageProps {
   params: Promise<{ slug: string }>;
 }
 
-// No generateStaticParams — brand slugs resolve per request at runtime
-// (the catalog is admin-authored; build-time enumeration reads an empty
-// local database in CI and races the parallel page-data workers).
+// ISR on-demand: generateStaticParams returns an empty set so NOTHING is
+// prerendered at build time — a build-time slug enumeration would read the
+// CI runner's empty db/tereacod.db AND race the parallel page-data workers
+// (the historical "database is locked" build failure). With dynamicParams =
+// true (default) + revalidate above, every brand slug is generated on FIRST
+// request against the real D1 binding and cached in the OpenNext R2
+// incremental cache for the revalidate window.
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: BrandPageProps): Promise<Metadata> {
   const { slug } = await params;

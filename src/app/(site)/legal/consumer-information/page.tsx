@@ -4,6 +4,13 @@ import { notFound } from "next/navigation";
 import { getLegalDocumentBySlug, getLegalDocuments } from "@/server/data";
 import { LegalDocumentTemplate } from "@/components/legal/legal-document-template";
 
+/** ISR (legal) — prerender on first request against the real D1/KV
+ *  binding (NOT the CI build DB), then revalidate every 3600s via the
+ *  OpenNext R2 incremental cache. Cached views serve with ZERO D1/KV
+ *  reads — what keeps busy pages inside the Workers CPU budget. Admin
+ *  writes call revalidatePath so edits surface without the window. */
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   const doc = await getLegalDocumentBySlug("consumer-information");
   return {

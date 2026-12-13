@@ -5,6 +5,13 @@ import { DiscoverView } from "./discover-view";
 import { getCategories } from "@/server/data";
 import { listProducts } from "@/server/repos/catalog";
 
+/** ISR (catalog) — prerender on first request against the real D1/KV
+ *  binding (NOT the CI build DB), then revalidate every 300s via the
+ *  OpenNext R2 incremental cache. Cached views serve with ZERO D1/KV
+ *  reads — what keeps busy pages inside the Workers CPU budget. Admin
+ *  writes call revalidatePath so edits surface without the window. */
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: "Browse All Heat-Not-Burn Sticks — Full Catalog",
   description:

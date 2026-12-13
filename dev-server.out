@@ -1,0 +1,29 @@
+$ next dev -p 3000 2>&1 | tee dev.log
+▲ Next.js 16.4.5 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://21.0.5.33:3000
+- Environments: .env
+✓ Ready in 260ms
+✓ Running next.config.ts took 32ms
+Attention: Next.js now collects completely anonymous telemetry regarding usage.
+This information is used to shape Next.js' roadmap and prioritize features.
+You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+https://nextjs.org/telemetry
+
+- Experiments (use with caution):
+  · optimizePackageImports
+
+○ Compiling / ...
+ GET / 200 in 3.3s (next.js: 3.1s, proxy.ts: 3ms, application-code: 243ms)
+ GET / 200 in 6.8s (next.js: 6.1s, proxy.ts: 44ms, application-code: 648ms)
+ GET / 200 in 245ms (next.js: 5ms, proxy.ts: 4ms, application-code: 236ms)
+ GET / 200 in 550ms (next.js: 160ms, proxy.ts: 9ms, application-code: 380ms)
+ GET / 200 in 555ms (next.js: 353ms, proxy.ts: 10ms, application-code: 193ms)
+ GET /categories 308 in 1294ms (next.js: 1234ms, proxy.ts: 7ms, application-code: 52ms)
+ GET /api/v1/site/settings 200 in 91ms (next.js: 62ms, application-code: 29ms)
+ GET /categories 308 in 153ms (next.js: 82ms, proxy.ts: 3ms, application-code: 69ms)
+ GET /collections 200 in 970ms (next.js: 874ms, proxy.ts: 4ms, application-code: 93ms)
+ GET /products 404 in 423ms (next.js: 376ms, proxy.ts: 3ms, application-code: 44ms)
+ GET /api/v1/catalog/products 200 in 33ms (next.js: 22ms, application-code: 11ms)
+ GET /products/iqos-iluma-one 200 in 1262ms (next.js: 1094ms, proxy.ts: 4ms, application-code: 165ms)
+ GET /api/v1/site/navigation 200 in 30ms (next.js: 21ms, application-code: 9ms)

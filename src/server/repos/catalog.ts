@@ -9,6 +9,28 @@
 
 import { getDb } from "@/server/db/client";
 import { cacheGet, cacheSet, cached, invalidateCache, CACHE_TTL } from "@/server/cache";
+import { revalidatePath } from "next/cache";
+
+/**
+ * Revalidate the ISR storefront pages after any catalog mutation.
+ * `invalidateCache("catalog:")` flushes the per-isolate L1 + colo L2 repo
+ * caches, but NOT the OpenNext R2 incremental-cache HTML that ISR pages are
+ * served from — without this, a freshly edited product/brand/category stays
+ * stale on cached pages for up to the page's `revalidate` window (300s).
+ * `revalidatePath` marks the R2 entries stale so the NEXT view re-renders
+ * live. Catalog edits are infrequent admin operations, so revalidating the
+ * whole storefront surface (not just one slug) is cheap and guarantees every
+ * listing/PDP reflects the edit immediately.
+ */
+export function revalidateStorefrontCatalog(): void {
+  revalidatePath("/");
+  revalidatePath("/collections");
+  revalidatePath("/collections/[slug]", "page");
+  revalidatePath("/brand");
+  revalidatePath("/brand/[slug]", "page");
+  revalidatePath("/discover");
+  revalidatePath("/products/[slug]", "page");
+}
 import type {
   AdminProductDetail,
   AdminProductImage,
@@ -339,7 +361,14 @@ export async function listCategories(): Promise<CatalogCategory[]> {
             (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id) AS item_count
      FROM categories c LEFT JOIN media_assets m ON m.id = c.image_media_id
      ORDER BY c.position, c.name`
-  );
+  ).catch((error) => {
+    // Never abort the render — a transient D1 blip or a pending remote
+    // migration degrades to "no categories listed" instead of a 500 (same
+    // degraded-read rule as hydrate()). The /collections index and every
+    // listing/card surface depends on this read staying resilient.
+    console.error("[catalog] categories query failed — degrading to empty list", error);
+    return [];
+  });
   return rows.map((row) => ({
     id: row.id,
     slug: row.slug,
@@ -384,7 +413,13 @@ export async function listBrands(): Promise<Brand[]> {
      FROM brands b
      LEFT JOIN media_assets m ON m.id = b.logo_media_id AND m.deleted_at IS NULL
      ORDER BY b.position, b.name`
-  );
+  ).catch((error) => {
+    // Same degraded-read rule as listCategories/hydrate — a transient D1
+    // error or missing media_assets table degrades to "no brands listed",
+    // never a 500. Brand tiles fall back to their wordmark client-side.
+    console.error("[catalog] brands query failed — degrading to empty list", error);
+    return [];
+  });
   return rows.map((row) => ({
     id: row.id,
     slug: row.slug,
@@ -415,7 +450,10 @@ export async function brandItemCounts(): Promise<Record<string, number>> {
     `SELECT b.slug, COUNT(p.id) AS count FROM brands b
      LEFT JOIN products p ON p.brand_id = b.id AND p.published_at IS NOT NULL
      GROUP BY b.id ORDER BY b.position`
-  );
+  ).catch((error) => {
+    console.error("[catalog] brand counts query failed — degrading to empty map", error);
+    return [] as Array<{ slug: string; count: number }>;
+  });
   return Object.fromEntries(rows.map((r) => [r.slug, r.count]));
   });
 }
@@ -431,7 +469,10 @@ export async function publishedProductCount(): Promise<number> {
     const db = await getDb();
     const row = await db.get<{ count: number }>(
       `SELECT COUNT(*) AS count FROM products WHERE published_at IS NOT NULL`
-    );
+    ).catch((error) => {
+      console.error("[catalog] published product count failed — degrading to 0", error);
+      return null;
+    });
     return row?.count ?? 0;
   });
 }
@@ -448,7 +489,10 @@ export async function newProductCount(): Promise<number> {
     const row = await db.get<{ count: number }>(
       `SELECT COUNT(*) AS count FROM products
        WHERE published_at IS NOT NULL AND is_new = 1`
-    );
+    ).catch((error) => {
+      console.error("[catalog] new product count failed — degrading to 0", error);
+      return null;
+    });
     return row?.count ?? 0;
   });
 }
@@ -888,7 +932,10 @@ export async function listProducts(query: CatalogQueryInput = {}): Promise<Pagin
        JOIN categories c ON c.id = p.category_id
        WHERE ${filter.whereSql}`,
       filter.params
-    );
+    ).catch((error) => {
+      console.error("[catalog] listing COUNT failed — degrading total to 0", error);
+      return null;
+    });
     total = row?.count ?? 0;
   }
 
@@ -932,10 +979,15 @@ export async function listProducts(query: CatalogQueryInput = {}): Promise<Pagin
             [...filter.params, pageSize, (page - 1) * pageSize]
           );
         })
-    : await db.all<ProductRow>(
-        `${SELECT_PRODUCT} WHERE ${filter.whereSql} ORDER BY ${SORT_SQL[sortKey]} LIMIT ? OFFSET ?`,
-        [...filter.params, pageSize, (page - 1) * pageSize]
-      );
+    : await db
+        .all<ProductRow>(
+          `${SELECT_PRODUCT} WHERE ${filter.whereSql} ORDER BY ${SORT_SQL[sortKey]} LIMIT ? OFFSET ?`,
+          [...filter.params, pageSize, (page - 1) * pageSize]
+        )
+        .catch((error) => {
+          console.error("[catalog] listing SELECT failed — degrading to empty shelf", error);
+          return [] as ProductRow[];
+        });
 
   const items = await hydrate(rows);
   return {
@@ -953,7 +1005,10 @@ export async function getProduct(slug: string): Promise<CatalogItem | null> {
     const db = await getDb();
     // Drafts (published_at IS NULL) are console-only — never resolve for the
     // public catalog, carts or checkout.
-    const row = await db.get<ProductRow>(`${SELECT_PRODUCT} WHERE p.slug = ? AND p.published_at IS NOT NULL`, [slug]);
+    const row = await db.get<ProductRow>(`${SELECT_PRODUCT} WHERE p.slug = ? AND p.published_at IS NOT NULL`, [slug]).catch((error) => {
+      console.error(`[catalog] product lookup failed for slug "${slug}" — degrading to not-found`, error);
+      return null;
+    });
     if (!row) return null;
     const [item] = await hydrate([row]);
     return item ?? null;
@@ -974,7 +1029,10 @@ export async function listAllPublishedProducts(limit = 500): Promise<CatalogItem
        ORDER BY p.is_featured DESC, p.published_at DESC, p.name ASC
        LIMIT ?`,
       [limit]
-    );
+    ).catch((error) => {
+      console.error("[catalog] all-published listing failed — degrading to empty list", error);
+      return [] as ProductRow[];
+    });
     return hydrate(rows);
   });
 }
@@ -1539,6 +1597,7 @@ export async function adminCreateProduct(input: AdminCreateProductInput): Promis
   ]);
 
   invalidateCache("catalog:");
+  revalidateStorefrontCatalog();
   return { ok: true, data: { id, slug } };
 }
 
@@ -1921,6 +1980,7 @@ export async function adminUpdateProduct(id: string, patch: AdminProductPatch): 
   }
 
   invalidateCache("catalog:");
+  revalidateStorefrontCatalog();
   // slug travels back so the route can announce the changed URL to
   // IndexNow (see src/server/indexnow.ts).
   return { ok: true, data: { version: fresh?.version ?? row.version + 1, slug: row.slug } };
@@ -1969,6 +2029,7 @@ export async function adminDeleteProduct(id: string): Promise<AdminResult<{ slug
     /* table not migrated yet — nothing to clean */
   }
   invalidateCache("catalog:");
+  revalidateStorefrontCatalog();
   return { ok: true, data: { slug: row.slug, name: row.name } };
 }
 
@@ -2018,6 +2079,7 @@ export async function adminCreateBrand(input: AdminBrandInput): Promise<AdminRes
     },
   ]);
   invalidateCache("catalog:");
+  revalidateStorefrontCatalog();
   return { ok: true, data: { id, slug } };
 }
 
@@ -2051,6 +2113,7 @@ export async function adminUpdateBrand(
 
   await db.run(`UPDATE brands SET ${sets.join(", ")} WHERE id = ?`, [...params, row.id]);
   invalidateCache("catalog:");
+  revalidateStorefrontCatalog();
   return { ok: true, data: { id: row.id, slug: row.slug } };
 }
 
@@ -2073,6 +2136,7 @@ export async function adminDeleteBrand(id: string): Promise<AdminResult<{ id: st
     throw error;
   }
   invalidateCache("catalog:");
+  revalidateStorefrontCatalog();
   return { ok: true, data: { id: row.id } };
 }
 
@@ -2112,6 +2176,7 @@ export async function adminCreateCategory(input: AdminCategoryInput): Promise<Ad
     },
   ]);
   invalidateCache("catalog:");
+  revalidateStorefrontCatalog();
   return { ok: true, data: { id, slug } };
 }
 
@@ -2137,6 +2202,7 @@ export async function adminUpdateCategory(
 
   await db.run(`UPDATE categories SET ${sets.join(", ")} WHERE id = ?`, [...params, row.id]);
   invalidateCache("catalog:");
+  revalidateStorefrontCatalog();
   return { ok: true, data: { id: row.id, slug: row.slug } };
 }
 
@@ -2159,5 +2225,6 @@ export async function adminDeleteCategory(id: string): Promise<AdminResult<{ id:
     throw error;
   }
   invalidateCache("catalog:");
+  revalidateStorefrontCatalog();
   return { ok: true, data: { id: row.id } };
 }

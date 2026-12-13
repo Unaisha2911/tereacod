@@ -9,17 +9,22 @@ import { SpecificationList } from "@/components/shared/specification-list";
 import { RichText, leadParagraph } from "@/components/shared/rich-text";
 import { ItemGrid } from "@/components/shared/item-grid";
 import { toCardItems } from "@/lib/catalog-card";
-import { originChipDataForItem, originVariantIdForSlug } from "@/lib/catalog-origin";
+import { originChipDataForItem } from "@/lib/catalog-origin";
 import { getBrands, getCategoryBySlugRepo, getProductBySlug } from "@/server/data";
 import { getProductsBySlugs } from "@/server/repos/catalog";
 import { breadcrumbJsonLd, canonical, faqJsonLd, JsonLd, metaDescription, productJsonLd, siteUrl } from "@/lib/seo";
 import { ProductDetailShell } from "./product-detail-shell";
 import { ProductSaveButton } from "./product-save-button";
 
+/** ISR (catalog) — prerender on first request against the real D1/KV
+ *  binding (NOT the CI build DB), then revalidate every 300s via the
+ *  OpenNext R2 incremental cache. Cached views serve with ZERO D1/KV
+ *  reads — what keeps busy pages inside the Workers CPU budget. Admin
+ *  writes call revalidatePath so edits surface without the window. */
+export const revalidate = 300;
+
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
-  /** Deep link from a card's "See all origins" popup: ?origin=<line-slug>. */
-  searchParams: Promise<{ origin?: string | string[] }>;
 }
 
 /**
@@ -63,11 +68,16 @@ function RatingStrip({ rating }: { rating: { value: number; count: number } }) {
   );
 }
 
-// No generateStaticParams: the catalog is authored in the admin console after
-// go-live, so a build-time enumeration reads an EMPTY local database in CI
-// (returning nothing) while still contending for the fresh SQLite file with
-// the parallel page-data workers — the source of a "database is locked"
-// build failure. Product slugs resolve per request at runtime instead.
+// ISR on-demand: generateStaticParams returns an empty set so NOTHING is
+// prerendered at build time — a build-time slug enumeration would read the
+// CI runner's empty db/tereacod.db AND contend for the fresh SQLite file with
+// the parallel page-data workers (the historical "database is locked" build
+// failure). With dynamicParams = true (default) + revalidate above, every
+// product slug is generated on FIRST request against the real D1 binding and
+// cached in the OpenNext R2 incremental cache for the revalidate window.
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -119,18 +129,17 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   };
 }
 
-export default async function ProductPage({ params, searchParams }: ProductPageProps) {
+export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const { origin: originParam } = await searchParams;
   const item = await getProductBySlug(slug);
   if (!item) notFound();
 
-  // Deep link ?origin=<line-slug> (card "See all origins" popup rows):
-  // resolve the matching available origin variant so the shell opens with
-  // that sourcing line preselected — price, photo and origin chip all
-  // reflect it on first paint. Unknown/unavailable slugs fall back to the
-  // default selection.
-  const initialOriginVariantId = originVariantIdForSlug(item.variants, originParam);
+  // Deep link ?origin=<line-slug> (card "See all origins" popup rows) is
+  // resolved CLIENT-SIDE by ProductDetailShell on mount (see its useEffect),
+  // not here. Reading searchParams server-side would force this whole route
+  // dynamic and opt out of ISR; the page prerenders with the default variant
+  // selection + full SSR HTML (SEO/JSON-LD intact), and the shell applies the
+  // origin preselection after hydration.
 
   // Product detail badge row data. The origin chip under the price is
   // SELECTION-REACTIVE: the server precomputes a compact line-resolution
@@ -222,7 +231,6 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
         <ProductDetailShell
           item={item}
           originChip={originChip}
-          initialOriginVariantId={initialOriginVariantId}
           belowPrice={
             <p className="font-mono text-meta uppercase tracking-[0.08em] text-muted-foreground">
               SKU {item.sku}

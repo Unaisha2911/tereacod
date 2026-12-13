@@ -27,6 +27,13 @@ import { ORIGIN_LINES } from "@/lib/catalog-origin";
 import { toCardItems } from "@/lib/catalog-card";
 import { canonical, itemListJsonLd, JsonLd } from "@/lib/seo";
 
+/** ISR (catalog) — prerender on first request against the real D1/KV
+ *  binding (NOT the CI build DB), then revalidate every 300s via the
+ *  OpenNext R2 incremental cache. Cached views serve with ZERO D1/KV
+ *  reads — what keeps busy pages inside the Workers CPU budget. Admin
+ *  writes call revalidatePath so edits surface without the window. */
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   // `absolute` — the homepage sets its full title itself (85 chars with the
   // template suffix was Ahrefs-flagged; 56 with the brand kept inline).

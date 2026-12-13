@@ -18,6 +18,13 @@ import { RevealSection } from "@/components/atmosphere/reveal-section";
 import { getSettings } from "@/server/data";
 import { canonical } from "@/lib/seo";
 
+/** ISR (content) — prerender on first request against the real D1/KV
+ *  binding (NOT the CI build DB), then revalidate every 600s via the
+ *  OpenNext R2 incremental cache. Cached views serve with ZERO D1/KV
+ *  reads — what keeps busy pages inside the Workers CPU budget. Admin
+ *  writes call revalidatePath so edits surface without the window. */
+export const revalidate = 600;
+
 export const metadata: Metadata = {
   title: "Help centre",
   description:

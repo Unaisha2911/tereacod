@@ -11,6 +11,13 @@ import { StatusBadge, ComplianceStatusBadge } from "@/components/shared/status-b
 import { getComplianceRecords } from "@/server/data";
 import { formatDate } from "@/lib/format";
 
+/** ISR (content) — prerender on first request against the real D1/KV
+ *  binding (NOT the CI build DB), then revalidate every 600s via the
+ *  OpenNext R2 incremental cache. Cached views serve with ZERO D1/KV
+ *  reads — what keeps busy pages inside the Workers CPU budget. Admin
+ *  writes call revalidatePath so edits surface without the window. */
+export const revalidate = 600;
+
 export const metadata: Metadata = {
   ...canonical("/compliance"),
   title: "Compliance",

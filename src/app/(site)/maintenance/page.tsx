@@ -4,6 +4,13 @@ import { PageContainer } from "@/components/layout/page-container";
 import { LifeBuoy } from "lucide-react";
 import { getSettings } from "@/server/data";
 
+/** ISR (utility) — prerender on first request against the real D1/KV
+ *  binding (NOT the CI build DB), then revalidate every 60s via the
+ *  OpenNext R2 incremental cache. Cached views serve with ZERO D1/KV
+ *  reads — what keeps busy pages inside the Workers CPU budget. Admin
+ *  writes call revalidatePath so edits surface without the window. */
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   robots: { index: false, follow: true },
   title: "Scheduled maintenance",

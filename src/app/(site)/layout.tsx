@@ -16,19 +16,22 @@ import { hasPermission } from "@/server/rbac";
  * notice instead of storefront pages. Staff keep full access, and the
  * admin console lives outside this layout so it always stays reachable.
  *
- * Render the ENTIRE public site dynamically (per request).
+ * ISR, not force-dynamic. Each storefront page opts into a `revalidate`
+ * window (catalog: 300s, content: 600s, legal: 3600s) — the first request
+ * after a deploy renders live (against the real D1/KV binding, NOT the CI
+ * build machine's empty db/tereacod.db) and bakes the HTML into the OpenNext
+ * R2 incremental cache; every subsequent view in the window serves that
+ * cached HTML with ZERO D1/KV reads, which is what keeps busy views inside
+ * the Workers CPU budget (the per-view SSR + 38-query homepage fan-out was
+ * the root cause of the 1102 "Worker exceeded" errors under burst traffic).
  *
- * Why: header nav, footer columns, homepage sections, FAQ and legal bodies
- * all read D1/KV. If this segment were statically prerendered, pages would
- * bake whatever database the BUILD machine happened to have — a CI runner's
- * auto-migrated empty db/tereacod.db produces the exact "menu items and
- * homepage products/brands/collections missing" defect seen in production,
- * and even a seeded build freezes content until the next deploy (products
- * added from the admin console would never appear). Dynamic rendering makes
- * the build machine's DB state irrelevant and admin edits visible instantly;
- * on Workers the D1/KV reads are co-located and sub-millisecond.
+ * The maintenance branch below calls `getCurrentIdentity()` (cookies) ONLY
+ * when the flag is on, so the normal path stays ISR-cacheable and flips to
+ * dynamic automatically when maintenance is toggled — exactly the desired
+ * behaviour. Admin writes call revalidatePath so edits surface without
+ * waiting for the window.
  */
-export const dynamic = "force-dynamic";
+
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   // Flags gate EVERY page render. A transient KV failure must never abort

@@ -12,6 +12,13 @@ import { listProducts } from "@/server/repos/catalog";
 import { ORIGIN_LINES } from "@/lib/catalog-origin";
 import { breadcrumbJsonLd, canonical, itemListJsonLd, JsonLd, metaDescription, siteUrl } from "@/lib/seo";
 
+/** ISR (catalog) — prerender on first request against the real D1/KV
+ *  binding (NOT the CI build DB), then revalidate every 300s via the
+ *  OpenNext R2 incremental cache. Cached views serve with ZERO D1/KV
+ *  reads — what keeps busy pages inside the Workers CPU budget. Admin
+ *  writes call revalidatePath so edits surface without the window. */
+export const revalidate = 300;
+
 interface CollectionPageProps {
   params: Promise<{ slug: string }>;
   /**
@@ -24,10 +31,16 @@ interface CollectionPageProps {
    */
 }
 
-// No generateStaticParams — collection slugs resolve per request at runtime
-// (the catalog is admin-authored; a build-time enumeration would read an
-// empty local database in CI and contend with the parallel page-data
-// workers for the fresh SQLite file).
+// ISR on-demand: generateStaticParams returns an empty set so NOTHING is
+// prerendered at build time — a build-time slug enumeration would read the
+// CI runner's empty db/tereacod.db AND contend for the fresh SQLite file with
+// the parallel page-data workers (the historical "database is locked" build
+// failure). With dynamicParams = true (default) + revalidate above, every
+// collection slug is generated on FIRST request against the real D1 binding
+// and cached in the OpenNext R2 incremental cache for the revalidate window.
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: CollectionPageProps): Promise<Metadata> {
   const { slug } = await params;

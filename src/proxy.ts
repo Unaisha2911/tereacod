@@ -68,8 +68,19 @@ const FILL_HEADER = "x-terea-html-cache-fill";
  * the storefront on build-machine seed content — admin/D1 edits never
  * surfaced). Old v2-isr colo entries are unreachable under this key, so
  * no visitor can be served the frozen seed HTML after this deploy.
+ *
+ * v4-isr: ISR re-enabled the RIGHT way. (site)/layout no longer force-
+ * dynamic and each storefront page exports `revalidate` (catalog 300s,
+ * content 600s, legal 3600s). Unlike the failed v2-isr there are NO
+ * generateStaticParams on catalog pages, so nothing bakes at BUILD time
+ * against the CI DB — pages render on FIRST REQUEST against the real D1/KV
+ * binding and cache in the OpenNext R2 incremental cache, regenerating on
+ * the window. Transactional routes (/cart, /checkout, /checkout/success,
+ * /saved, /search) are now excluded from this edge cache. The bump also
+ * invalidates v3-dynamic colo entries so no visitor is served the old
+ * force-dynamic HTML after this deploy.
  */
-const HTML_CACHE_VERSION = "v3-dynamic";
+const HTML_CACHE_VERSION = "v4-isr";
 /**
  * SOFT freshness window (seconds): entries younger than this are served
  * as-is to every visitor. Entries OLDER than this are still served — but
@@ -131,6 +142,14 @@ function isCacheablePage(request: NextRequest): boolean {
   if (
     pathname === "/admin" || pathname.startsWith("/admin/") ||
     pathname === "/account" || pathname.startsWith("/account/") ||
+    // Transactional / per-user routes are never edge-cached: /cart, /checkout,
+    // /saved hydrate per-user state from cookies (a stale shell from another
+    // session is bad UX), /checkout/success reads ?ref=, /search reads ?q=.
+    // These routes also carry no `revalidate` so they render live every view.
+    pathname === "/cart" ||
+    pathname.startsWith("/checkout") ||
+    pathname === "/saved" ||
+    pathname === "/search" ||
     pathname.startsWith("/cdn-cgi/")
   ) {
     return false;

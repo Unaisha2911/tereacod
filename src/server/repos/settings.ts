@@ -10,6 +10,22 @@ import { getDb } from "@/server/db/client";
 import { kvGet, kvSet } from "@/server/kv";
 import { newId } from "@/server/ids";
 import { cached, invalidateCache, CACHE_TTL } from "@/server/cache";
+import { revalidatePath } from "next/cache";
+
+/**
+ * Site settings, delivery config, navigation and feature flags are global —
+ * they feed the (site) layout shell (header/footer/maintenance gate) and the
+ * content pages (about/help/legal/...). `invalidateCache("settings:")` only
+ * flushes the per-isolate L1 + colo L2 repo caches, NOT the OpenNext R2
+ * incremental-cache HTML that ISR pages serve from, so an edit would otherwise
+ * stay stale for up to each page's `revalidate` window. Revalidating the whole
+ * storefront tree (layout + every page beneath it) makes the edit surface on
+ * the next view. These writes are rare admin operations, so the broad
+ * invalidation cost is negligible.
+ */
+export function revalidateStorefrontSettings(): void {
+  revalidatePath("/", "layout");
+}
 import type { NavigationItem, SiteSettings } from "@/types";
 
 export const DEFAULT_DELIVERY_CONFIG = {
@@ -47,6 +63,7 @@ export async function updateSiteSettings(
   const next: SiteSettings = { ...current, ...patch };
   await kvSet("settings:site", next);
   invalidateCache("settings:");
+  revalidateStorefrontSettings();
 
   // Revision history (audit) in D1.
   const db = await getDb();
@@ -81,6 +98,7 @@ export async function saveDeliveryConfig(
 ): Promise<void> {
   await kvSet("settings:delivery", config);
   invalidateCache("settings:");
+  revalidateStorefrontSettings();
   const db = await getDb();
   const latest = await db.get<{ revision: number }>(
     `SELECT MAX(revision) AS revision FROM settings_revisions WHERE key = 'delivery'`
@@ -110,6 +128,7 @@ export async function saveFeatureFlags(
 ): Promise<void> {
   await kvSet("settings:features", flags);
   invalidateCache("settings:");
+  revalidateStorefrontSettings();
 }
 
 /* -------------------------------- navigation ------------------------------ */

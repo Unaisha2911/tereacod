@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { ItemGallery } from "@/components/shared/item-gallery";
 import { AvailabilityBadge } from "@/components/shared/status-badge";
 import { ProductOrderActions } from "./product-order-actions";
@@ -12,7 +12,7 @@ import {
   variantPriceDeltaTotal,
 } from "@/lib/variant-selection";
 import { formatAED } from "@/lib/utils";
-import type { OriginChipData } from "@/lib/catalog-origin";
+import { originVariantIdForSlug, type OriginChipData } from "@/lib/catalog-origin";
 import type { CatalogItem } from "@/types";
 
 /**
@@ -45,7 +45,6 @@ export function ProductDetailShell({
   children,
   belowPrice,
   originChip,
-  initialOriginVariantId,
 }: {
   item: CatalogItem;
   children: ReactNode;
@@ -53,12 +52,9 @@ export function ProductDetailShell({
   belowPrice?: ReactNode;
   /** Compact origin-line resolution table for the reactive origin chip. */
   originChip: OriginChipData;
-  /** Origin variant preselected via the ?origin=<line-slug> deep link
-   *  (card "See all origins" popup rows). Undefined = default selection. */
-  initialOriginVariantId?: string;
 }) {
   const [selection, setSelection] = useState<VariantSelection>(() =>
-    initialVariantSelection(item.variants, initialOriginVariantId)
+    initialVariantSelection(item.variants)
   );
   /** Photo of the last-touched colour/origin with imagery; null = default order.
    *  The ?origin= deep link counts as "touched" — its photo leads on first
@@ -70,9 +66,6 @@ export function ProductDetailShell({
    *  but keeps the gallery correct when a cached catalog payload predates
    *  the fallback). */
   const [highlightImage, setHighlightImage] = useState<string | null>(() => {
-    if (initialOriginVariantId) {
-      return item.variants.find((v) => v.id === initialOriginVariantId)?.imageUrl ?? null;
-    }
     if (item.images.length === 0) {
       const firstOrigin = item.variants.find(
         (v) => v.type === "origin" && v.available && v.imageUrl
@@ -81,6 +74,25 @@ export function ProductDetailShell({
     }
     return null;
   });
+
+  // ?origin=<line-slug> deep link (card "See all origins" popup rows) is
+  // resolved HERE on mount, not in the server page. Reading searchParams
+  // server-side would force the whole /products/[slug] route dynamic and
+  // opt out of ISR; doing it client-side keeps the page prerenderable (full
+  // SSR HTML for SEO/JSON-LD) while still preselecting the origin variant
+  // AND promoting its photo — exactly the former server-side behaviour.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const originParam = new URLSearchParams(window.location.search).get("origin");
+    if (!originParam) return;
+    const id = originVariantIdForSlug(item.variants, originParam);
+    if (!id) return;
+    setSelection(initialVariantSelection(item.variants, id));
+    const variant = item.variants.find((v) => v.id === id);
+    setHighlightImage(variant?.imageUrl ?? null);
+    // Apply once on mount — the deep link is a first-paint intent only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const selected = selectedVariants(selection, item.variants);
   const priceDelta = variantPriceDeltaTotal(selected);
